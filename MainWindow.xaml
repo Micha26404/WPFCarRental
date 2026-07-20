@@ -1,0 +1,1473 @@
+﻿<Window x:Class="WPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        mc:Ignorable="d"
+		Loaded="Window_Loaded"
+		Padding="6"
+		Title="Car rental software"
+		Width="1000" Height="700"
+		FontSize="16"
+        Icon="\icons\car_icon_edit.png"
+        >
+    <Window.Background>
+        <ImageBrush ImageSource="backgrounds\night-over-sasiq-sivash-lake-vf.jpg" Stretch="UniformToFill"/>
+    </Window.Background>
+    <Window.Resources>
+        <!--ScrollBarLineButton-->
+        <Style x:Key="ScrollBarLineButton"
+       TargetType="{x:Type RepeatButton}">
+            <Setter Property="SnapsToDevicePixels"
+          Value="True" />
+            <Setter Property="OverridesDefaultStyle"
+          Value="true" />
+            <Setter Property="Focusable"
+          Value="false" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                        <Border x:Name="Border"
+                Margin="1"
+                CornerRadius="2"
+                BorderThickness="1"
+                Background="Transparent"
+                BorderBrush="Transparent">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="MouseOver" />
+                                    <VisualState x:Name="Pressed">
+                                        <Storyboard>
+                                            <ColorAnimationUsingKeyFrames Storyboard.TargetName="Border"
+                                                Storyboard.TargetProperty="(Panel.Background).
+                    (GradientBrush.GradientStops)[1].(GradientStop.Color)">
+                                                <EasingColorKeyFrame KeyTime="0"
+                                         Value="Transparent" />
+                                            </ColorAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <Storyboard>
+                                            <ColorAnimationUsingKeyFrames Storyboard.TargetName="Arrow"
+                                                Storyboard.TargetProperty="(Shape.Fill).
+                    (SolidColorBrush.Color)">
+                                                <EasingColorKeyFrame KeyTime="0"
+                                         Value="Transparent" />
+                                            </ColorAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Path x:Name="Arrow"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Data="{Binding Content, 
+            RelativeSource={RelativeSource TemplatedParent}}" >
+                                <Path.Fill>
+                                    <SolidColorBrush Color="White"/>
+                                </Path.Fill>
+                            </Path>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!--ScrollBarPageButton - scrollbar background-->
+        <Style x:Key="ScrollBarPageButton"
+       TargetType="{x:Type RepeatButton}">
+            <Setter Property="SnapsToDevicePixels"   Value="True" />
+            <Setter Property="OverridesDefaultStyle" Value="true" />
+            <Setter Property="IsTabStop"             Value="false" />
+            <Setter Property="Focusable"             Value="false" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                        <Border Background="Black" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!--ScrollBarThumb - scrollbar slider-->
+        <Style x:Key="ScrollBarThumb"
+       TargetType="{x:Type Thumb}">
+            <Setter Property="SnapsToDevicePixels"
+          Value="True" />
+            <Setter Property="OverridesDefaultStyle"
+          Value="true" />
+            <Setter Property="IsTabStop"
+          Value="false" />
+            <Setter Property="Focusable"
+          Value="false" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Border
+                            CornerRadius="10"
+                            Background="#FF820000"
+                            BorderBrush="Black"
+                            BorderThickness="2"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!--VerticalScrollBar-->
+        <ControlTemplate x:Key="VerticalScrollBar"
+                 TargetType="{x:Type ScrollBar}">
+            <Grid>
+                <Border 
+            CornerRadius="10"
+            Background="Transparent" />
+                <Track x:Name="PART_Track"
+           Grid.Row="1"
+           IsDirectionReversed="true">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource ScrollBarPageButton}"
+                      Command="ScrollBar.PageUpCommand" />
+                    </Track.DecreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb Style="{StaticResource ScrollBarThumb}"
+                               Margin="1,0,1,0"
+                               BorderBrush="Transparent"
+                               Background="Transparent">
+                        </Thumb>
+                    </Track.Thumb>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource ScrollBarPageButton}"
+                      Command="ScrollBar.PageDownCommand" />
+                    </Track.IncreaseRepeatButton>
+                </Track>
+            </Grid>
+        </ControlTemplate>
+        <!--HorizontalScrollBar-->
+        <ControlTemplate x:Key="HorizontalScrollBar"
+                 TargetType="{x:Type ScrollBar}">
+            <Grid>
+                <Border
+            CornerRadius="10"
+            Background="Transparent" />
+
+                <Track x:Name="PART_Track"
+               Grid.Column="1"
+               IsDirectionReversed="False">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource ScrollBarPageButton}"
+                      Command="ScrollBar.PageLeftCommand" />
+                    </Track.DecreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb Style="{StaticResource ScrollBarThumb}"
+                               Margin="0,1,0,1"
+                               BorderBrush="Transparent"
+                               Background="Transparent">
+                        </Thumb>
+                    </Track.Thumb>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource ScrollBarPageButton}"
+                      Command="ScrollBar.PageRightCommand" />
+                    </Track.IncreaseRepeatButton>
+                </Track>
+            </Grid>
+        </ControlTemplate>
+        <!--Apply Defined ScrollBar Horizontal & Vertical Styles-->
+        <Style x:Key="{x:Type ScrollBar}"
+       TargetType="{x:Type ScrollBar}">
+            <Setter Property="SnapsToDevicePixels"
+          Value="True" />
+            <Setter Property="OverridesDefaultStyle"
+          Value="true" />
+            <Style.Triggers>
+                <Trigger Property="Orientation"
+             Value="Horizontal">
+                    <Setter Property="Width"
+              Value="Auto" />
+                    <Setter Property="Height"
+              Value="18" />
+                    <Setter Property="Template"
+              Value="{StaticResource HorizontalScrollBar}" />
+                </Trigger>
+                <Trigger Property="Orientation"
+             Value="Vertical">
+                    <Setter Property="Width"
+              Value="18" />
+                    <Setter Property="Height"
+              Value="Auto" />
+                    <Setter Property="Template"
+              Value="{StaticResource VerticalScrollBar}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="Image">
+            <Setter Property="Stretch" Value="Uniform"></Setter>
+        </Style>
+        <Style x:Key="{x:Type ContextMenu}" TargetType="{x:Type ContextMenu}">
+            <Setter Property="Foreground" Value="White"></Setter>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="UseLayoutRounding" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ContextMenu}">
+                        <Border Background="DarkRed" CornerRadius="15, 15, 15, 15" BorderBrush="Black" BorderThickness="1" Opacity="0.9">
+                            <StackPanel ClipToBounds="True" Orientation="Vertical" IsItemsHost="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <ControlTemplate x:Key="{x:Static MenuItem.TopLevelItemTemplateKey}" TargetType="{x:Type MenuItem}">
+            <Border Name="Border">
+                <Grid>
+                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+                </Grid>
+            </Border>
+        </ControlTemplate>
+        <Style TargetType="Border">
+            <Setter Property="BorderThickness" Value="0.5"></Setter>
+            <Setter Property="BorderBrush" Value="Maroon"></Setter>
+            <Setter Property="CornerRadius" Value="10"></Setter>
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="Foreground" Value="#FF820000"/>
+            <Setter Property="Background" Value="Black"/>
+            <Setter Property="Ticks" Value="0,10,20,30,40,50,60,70,80,90,100"/>
+        </Style>
+        <Style TargetType="DatePicker">
+            <Setter Property="BorderBrush" Value="DarkRed"></Setter>
+            <Setter Property="IsTodayHighlighted" Value="True"></Setter>
+            <Setter Property="SelectedDateFormat" Value="Short"></Setter>
+            <Setter Property="Foreground" Value="Maroon"></Setter>
+            <Setter Property="Background" Value="Maroon"/>
+            <Setter Property="FirstDayOfWeek" Value="Monday"/>
+            <Setter Property="Opacity" Value="0.95"/>
+        </Style>
+        <Style TargetType="DatePickerTextBox">
+            <Setter Property="IsReadOnly" Value="True"></Setter>
+        </Style>
+        <Style TargetType="xctk:DateTimePicker">
+            <Setter Property="Format" Value="Custom"></Setter>
+            <Setter Property="FormatString" Value="dd-MM-yyyy"></Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <RadialGradientBrush SpreadMethod="Pad" MappingMode="RelativeToBoundingBox" RadiusX="0.6" RadiusY="0.5">
+                        <GradientStop Color="Transparent" Offset="1"/>
+                        <GradientStop Color="#FF520101" Offset="0"/>
+                        <GradientStop Color="#FF4E0202" Offset="0.87"/>
+                        <GradientStop Color="#FF750000" Offset="0.46"/>
+                    </RadialGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <!--
+            Setter Property="FormatString" Value="dd-MM-yyyy HH:mm"></Setter>
+            <Setter Property="TimeFormat" Value="Custom"></Setter>
+            <Setter Property="TimeFormatString" Value="HH:mm"></Setter>
+            -->
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Padding" Value="5"></Setter>
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderBrush" Value="Maroon"></Setter>
+            <Setter Property="Foreground" Value="White"></Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Maroon"></Setter>
+                    <Setter Property="IsEnabled" Value="False"></Setter>
+                    <Setter Property="ToolTip" Value="Select with right click"></Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGrid">
+            <Setter Property="HorizontalGridLinesBrush" Value="Maroon"></Setter>
+            <Setter Property="VerticalGridLinesBrush" Value="Maroon"></Setter>
+            <Setter Property="Background" Value="#7F500000"></Setter>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"></Setter>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"></Setter>
+            <Setter Property="VerticalAlignment" Value="Stretch"></Setter>
+            <Setter Property="HeadersVisibility" Value="Column"></Setter>
+            <Setter Property="AlternationCount" Value="2"></Setter>
+            <Setter Property="FontSize" Value="16"></Setter>
+            <Setter Property="CanUserSortColumns" Value="True"></Setter>
+            <Setter Property="RowHeaderWidth" Value="NaN"></Setter>
+        </Style>
+        <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="{x:Type ToggleButton}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="20"/>
+                </Grid.ColumnDefinitions>
+                <Border
+                  x:Name="Border" 
+                  Grid.ColumnSpan="2"
+                  CornerRadius="10"
+				  Background="Maroon"
+				  BorderBrush="Black"
+                  BorderThickness="1"/>
+                <Border 
+                  Grid.Column="0"
+                  CornerRadius="10" 
+                  Margin="1" 
+				  BorderBrush="Black"
+                  Background="Maroon"/>
+                <Path 
+                  x:Name="Arrow"
+                  Grid.Column="1"     
+                  Fill="White"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Data="M0,0 L0,2 L4,6 L8,2 L8,0 L4,4 z"
+                />
+            </Grid>
+            <!--<ControlTemplate.Triggers>
+            <Trigger Property="ToggleButton.IsMouseOver" Value="true">
+                <Setter TargetName="Border" Property="Background" Value="#808080" />
+            </Trigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="true">
+                <Setter TargetName="Border" Property="Background" Value="#E0E0E0" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Border" Property="Background" Value="#EEEEEE" />
+                <Setter TargetName="Border" Property="BorderBrush" Value="#AAAAAA" />
+                <Setter Property="Foreground" Value="#888888"/>
+                <Setter TargetName="Arrow" Property="Fill" Value="#888888" />
+            </Trigger>
+        </ControlTemplate.Triggers>-->
+        </ControlTemplate>
+        <ControlTemplate x:Key="ComboBoxTextBox" TargetType="{x:Type TextBox}">
+            <Border x:Name="PART_ContentHost" Focusable="False" Background="{TemplateBinding Background}" />
+        </ControlTemplate>
+        <Style TargetType="ComboBox">
+            <Setter Property="IsEditable" Value="True"></Setter>
+            <Setter Property="ToolTip" Value="Nonexistent value won't be submitted"></Setter>
+            <Setter Property="UseLayoutRounding" Value="true"/>
+            <Setter Property="OverridesDefaultStyle" Value="true"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="ScrollViewer.CanContentScroll" Value="true"/>
+            <Setter Property="MinWidth" Value="50"/>
+            <Setter Property="MinHeight" Value="20"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
+                        <Grid>
+                            <ToggleButton 
+                            Name="ToggleButton" 
+                            Template="{StaticResource ComboBoxToggleButton}" 
+                            Grid.Column="2" 
+                            Focusable="false"
+                            IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}"
+                            ClickMode="Press">
+                            </ToggleButton>
+                            <ContentPresenter Name="ContentSite" IsHitTestVisible="False"  Content="{TemplateBinding SelectionBoxItem}"
+                            ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                            ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Left" />
+                            <TextBox x:Name="PART_EditableTextBox"
+                            Style="{x:Null}" 
+                            Template="{StaticResource ComboBoxTextBox}" 
+                            HorizontalAlignment="Left" 
+                            VerticalAlignment="Center" 
+                            Focusable="True"
+							Background="Maroon"
+                            Foreground="White"
+							BorderBrush="Black"
+							BorderThickness="1"
+                            Visibility="Hidden"
+                            IsReadOnly="{TemplateBinding IsReadOnly}"/>
+                            <Popup 
+                            Name="Popup"
+                            Placement="Bottom"
+                            IsOpen="{TemplateBinding IsDropDownOpen}"
+                            AllowsTransparency="True" 
+                            Focusable="False"
+                            PopupAnimation="Slide">
+                                <Grid Name="DropDown"
+                              UseLayoutRounding="True"                
+                              MinWidth="{TemplateBinding ActualWidth}"
+                              MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <Border 
+                                x:Name="DropDownBorder"
+                                Background="Maroon"
+                                BorderThickness="1"/>
+                                    <ScrollViewer UseLayoutRounding="True">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasItems" Value="False">
+                                <Setter TargetName="DropDownBorder" Property="MinHeight" Value="95"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsGrouping" Value="true">
+                                <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
+                            </Trigger>
+                            <Trigger SourceName="Popup" Property="Popup.AllowsTransparency" Value="True">
+                                <Setter TargetName="DropDownBorder" Property="CornerRadius" Value="10"/>
+                            </Trigger>
+                            <Trigger Property="IsEditable"  Value="true">
+                                <Setter Property="IsTabStop" Value="false"/>
+                                <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="UseLayoutRounding" Value="True"/>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                        <Border Name="Border"
+								BorderBrush="Black"
+								BorderThickness="1"
+                              UseLayoutRounding="True">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#7FFF0000"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style TargetType="{x:Type TabItem}">
+            <Setter Property="MaxWidth" Value="70"></Setter>
+            <Setter Property="Height" Value="auto"></Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Grid>
+                            <Border 
+                                Name="Border"
+                                CornerRadius="0,25,25,0"
+								BorderBrush="Transparent" >
+                                <Border.Background>
+                                    <RadialGradientBrush SpreadMethod="Pad">
+                                        <GradientStop Color="#FF5F0101" Offset="0.884"/>
+                                        <GradientStop Color="Black" Offset="0.917"/>
+                                        <GradientStop Color="#7F000000" Offset="1"/>
+                                        <GradientStop Color="Black" Offset="0"/>
+                                    </RadialGradientBrush>
+                                </Border.Background>
+                                <ContentPresenter x:Name="ContentSite"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    ContentSource="Header"
+                                    RecognizesAccessKey="True"/>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background">
+                                    <Setter.Value>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="Red" Offset="0.9"/>
+                                            <GradientStop Color="DarkRed" Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Border" Property="Background">
+                                    <Setter.Value>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="DarkRed" Offset="0.9"/>
+                                            <GradientStop Color="Maroon" Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="BorderBrush" Value="Maroon"></Setter>
+                    <Setter Property="Background" Value="Maroon"></Setter>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="BorderBrush" Value="Transparent"></Setter>
+                    <Setter Property="Background" Value="Transparent"></Setter>
+                    <Setter Property="ToolTip" Value="Not available for selected item"></Setter>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="Maroon"></Setter>
+                    <Setter Property="Background" Value="Maroon"></Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="FileItemStyle" TargetType="{x:Type ListViewItem}">
+            <Setter Property="Margin" Value="5,5,5,5"/>
+            <Setter Property="Padding" Value="0,0,0,0"/>
+            <Setter Property="Background" Value="#4C800000"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListViewItem}">
+                        <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                            <StackPanel HorizontalAlignment="Stretch"  VerticalAlignment="Stretch">
+                                <ContentPresenter/>
+                            </StackPanel>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="blue"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="BorderBrush" Value="Red"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="{x:Type TextBlock}">
+            <Setter Property="TextWrapping" Value="WrapWithOverflow"></Setter>
+            <Setter Property="TextAlignment" Value="Center"></Setter>
+            <Setter Property="VerticalAlignment" Value="Center"></Setter>
+            <Setter Property="HorizontalAlignment" Value="Center"></Setter>
+            <Setter Property="Foreground" Value="White"></Setter>
+            <Setter Property="Background" Value="#7F800000"></Setter>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+            <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+            <Setter Property="Foreground" Value="White"></Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#7F000000" Offset="0.977"/>
+                        <GradientStop Color="#7F800000" Offset="1"/>
+                    </RadialGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderBrush" Value="Black"></Setter>
+            <Setter Property="BorderThickness" Value="0.8"></Setter>
+            <Setter Property="SelectionBrush" Value="White"></Setter>
+            <Setter Property="TextWrapping" Value="WrapWithOverflow"></Setter>
+            <Setter Property="AcceptsReturn" Value="True"></Setter>
+            <Setter Property="AcceptsTab" Value="True"></Setter>
+            <!--
+			<Style.Triggers>
+				<Trigger Property="IsMouseOver" Value="True">
+					<Setter Property="Background">
+						<Setter.Value>
+							<RadialGradientBrush>
+								<GradientStop Color="#7EFF0000" Offset="0.9"/>
+								<GradientStop Color="DarkRed" Offset="1"/>
+							</RadialGradientBrush>
+						</Setter.Value>
+					</Setter>
+				</Trigger>
+				<Trigger Property="IsKeyboardFocusWithin" Value="True">
+					<Setter Property="Background">
+						<Setter.Value>
+							<RadialGradientBrush>
+								<GradientStop Color="#7EFF0000" Offset="0.9"/>
+								<GradientStop Color="DarkRed" Offset="1"/>
+							</RadialGradientBrush>
+						</Setter.Value>
+					</Setter>
+				</Trigger>
+			</Style.Triggers>
+            -->
+        </Style>
+        <Style TargetType="ListBox">
+            <Setter Property="Foreground" Value="White"></Setter>
+            <Setter Property="Background" Value="#4C800000"></Setter>
+            <Setter Property="BorderBrush" Value="Transparent"></Setter>
+        </Style>
+        <Style TargetType="{x:Type Button}">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="MinWidth" Value="64"/>
+            <Setter Property="MinHeight" Value="64"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border Name="Border" CornerRadius="35" BorderBrush="Transparent" Opacity="1">
+                            <Border.Background>
+                                <RadialGradientBrush SpreadMethod="Reflect">
+                                    <GradientStop Color="Black"/>
+                                    <GradientStop Color="#FF821515"/>
+                                    <GradientStop Color="#FF6F0000"/>
+                                    <GradientStop Color="Black"/>
+                                    <GradientStop Color="#FF900000" Offset="0.627"/>
+                                    <GradientStop Color="Black" Offset="0.644"/>
+                                    <GradientStop Color="#FFA00000" Offset="0.983"/>
+                                    <GradientStop Color="#FE000000" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Border.Background>
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter TargetName="Border" Property="Background" Value="Maroon"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter TargetName="Border" Property="Width" Value="50" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <!--end of styles-->
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+        <!--tab contents grid -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition Height="auto"/>
+            </Grid.RowDefinitions>
+
+            <TabControl Name="Tabs" Grid.Column="1" Grid.Row="0" Background="Transparent" TabStripPlacement="Left" BorderBrush="Maroon" SelectedIndex="0" VerticalAlignment="Stretch">
+
+                <TabItem Name="GalleryTab" TabIndex="0" Height="auto">
+                    <TabItem.Header>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="60"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" Height="17">Gallery</TextBlock>
+                            <Image Grid.Row="1" Source="icons\car_icon_edit.png"/>
+                        </Grid>
+                    </TabItem.Header>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="250" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Car gallery -->
+                        <Grid Background="#B2000000">
+                            <Grid.RowDefinitions>
+                                <RowDefinition></RowDefinition>
+                                <RowDefinition Height="20"></RowDefinition>
+                            </Grid.RowDefinitions>
+                            <!--Images-->
+                            <ListView Name="CarGallery" ItemsSource="{Binding cars}" Background="#4C800000" 
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                        ItemContainerStyle="{StaticResource FileItemStyle}">
+                                <ListView.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ListView.ItemsPanel>
+
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <Image Source="{Binding}"/>
+                                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding model}"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            <!--<Item count-->
+                            <UniformGrid Grid.Row="1" VerticalAlignment="Bottom" ToolTip="Car count">
+
+                                <TextBlock Name="CarCount"></TextBlock>
+
+                                <UniformGrid.Background>
+                                    <RadialGradientBrush SpreadMethod="Repeat" RadiusY="0.5" RadiusX="0.8">
+                                        <GradientStop Color="#7F770000" Offset="1"/>
+                                        <GradientStop Color="#7F000000" Offset="0"/>
+                                    </RadialGradientBrush>
+                                </UniformGrid.Background>
+                            </UniformGrid>
+                        </Grid>
+                        <!-- Car parameters -->
+                        <ScrollViewer Grid.Column="1">
+                            <TextBlock VerticalAlignment="Stretch" HorizontalAlignment="Stretch"></TextBlock>
+                        </ScrollViewer>
+                        
+                    </Grid>
+                </TabItem>
+
+                <TabItem Name="ClientsTab" TabIndex="2" Height="auto">
+                    <TabItem.Header>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="60"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock VerticalAlignment="Bottom" HorizontalAlignment="Center" Height="17">Clients</TextBlock>
+                            <Image Grid.Row="1" VerticalAlignment="Top" Source="icons/people_icon_edit.png" Margin="5"/>
+                        </Grid>
+                    </TabItem.Header>
+                    <!--tab contents grid -->
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="50"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="20"/>
+                        </Grid.RowDefinitions>
+                        <!--Client filter panel-->
+                        <UniformGrid Grid.Row="2" Background="Black" VerticalAlignment="Bottom">
+                            <TextBlock Name="ClientsCount"></TextBlock>
+                        </UniformGrid>
+                        <UniformGrid Grid.Row="0" Rows="1" ToolTip="Type text and press enter to filter clients" VerticalAlignment="Top" Visibility="Visible">
+                            <UniformGrid Columns="1">
+                                <TextBlock>Last Name</TextBlock>
+                                <TextBox Name="FilterClientLastNameString" TextChanged="ClientsGridRefresh"/>
+                            </UniformGrid>
+                            <UniformGrid Columns="1">
+                                <TextBlock>First name</TextBlock>
+                                <TextBox Name="FilterClientFirstNameString" TextChanged="ClientsGridRefresh"/>
+                            </UniformGrid>
+                            <UniformGrid Columns="1">
+                                <TextBlock>E-mail</TextBlock>
+                                <TextBox Name="FilterClientEmailString" TextChanged="ClientsGridRefresh"/>
+                            </UniformGrid>
+                            <UniformGrid Columns="1">
+                                <TextBlock>Phone</TextBlock>
+                                <TextBox Name="FilterClientPhoneString" TextChanged="ClientsGridRefresh"/>
+                            </UniformGrid>
+                            <UniformGrid Columns="1">
+                                <TextBlock>Social security number</TextBlock>
+                                <TextBox Name="FilterClientSocialSecurityNumber" TextChanged="ClientsGridRefresh"/>
+                            </UniformGrid>
+                        </UniformGrid>
+
+                        <DataGrid Name="ClientsCatalog" ToolTip="Right click for options" Grid.Row="1" ItemsSource="{Binding}" LoadingRow="ClientsCatalog_LoadingRow">
+                            <DataGrid.AlternatingRowBackground>
+                                <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                                    <GradientStop Color="#00000000" Offset="0.423"/>
+                                    <GradientStop Color="#FF3E0000" Offset="1"/>
+                                    <GradientStop Color="#B2310000" Offset="0"/>
+                                </LinearGradientBrush>
+                            </DataGrid.AlternatingRowBackground>
+                            <DataGrid.RowBackground>
+                                <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                                    <GradientStop Color="#00000000" Offset="0.423"/>
+                                    <GradientStop Color="#FF3E0000" Offset="1"/>
+                                    <GradientStop Color="#B2310000" Offset="0"/>
+                                </LinearGradientBrush>
+                            </DataGrid.RowBackground>
+                            <DataGrid.Resources>
+                                <Style BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="{x:Type DataGridColumnHeader}">
+                                    <Setter Property="Background" Value="#4C730000" />
+                                    <Setter Property="Foreground" Value="white" />
+                                </Style>
+                            </DataGrid.Resources>
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Edit" Click="ClientItem_edit">
+                                        <MenuItem.Icon>
+                                            <Image Source="/icons/edit.png" Stretch="Uniform"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator></Separator>
+                                    <Separator></Separator>
+                                    <MenuItem Header="Delete" Click="ClientItem_delete">
+                                        <MenuItem.Icon>
+                                            <Image Source="/icons/minus.png" Stretch="Uniform"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+                <TabItem Name="OrdersTab" TabIndex="3" Height="auto">
+                    <TabItem.Header>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="60"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" Height="17" Grid.Row="0">Orders</TextBlock>
+                            <Image Source="icons/Scroll.png" Grid.Row="1" Margin="7"/>
+                        </Grid>
+                    </TabItem.Header>
+                    <!--tab contents grid -->
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="70"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="20"/>
+                        </Grid.RowDefinitions>
+                        <!--Orders filter panel-->
+                        <UniformGrid Grid.Row="2" Background="Black" VerticalAlignment="Bottom">
+                            <TextBlock Name="OrdersCount"></TextBlock>
+                        </UniformGrid>
+                        <Grid Grid.Row="0" ToolTip="Type text and press enter to filter orders" VerticalAlignment="Top" Visibility="Visible">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <UniformGrid Columns="1">
+                                <TextBlock>Movie</TextBlock>
+                                <TextBlock>Year</TextBlock>
+                                <TextBlock>Client</TextBlock>
+                            </UniformGrid>
+
+                            <UniformGrid  Grid.Column="1" Columns="1">
+                                <TextBox TextChanged="OrdersGridRefresh" Name="FilterOrderMovieString"/>
+                                <TextBox TextChanged="OrdersGridRefresh" Name="FilterOrderYearString"/>
+                                <TextBox TextChanged="OrdersGridRefresh" Name="FilterOrderClientString"/>
+                            </UniformGrid>
+
+                            <UniformGrid Grid.Column="2" Columns="1">
+                                <TextBlock>Rent date (Minimum)</TextBlock>
+                                <xctk:DateTimePicker ToolTip="Equal or Greater date" ValueChanged="OrdersGridRefresh" Name="FilterOrderRentDateString" Foreground="White">
+                                    <xctk:DateTimePicker.Background>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="Transparent" Offset="1"/>
+                                            <GradientStop Color="#4CFF0000" Offset="0"/>
+                                        </RadialGradientBrush>
+                                    </xctk:DateTimePicker.Background>
+                                </xctk:DateTimePicker>
+
+                            </UniformGrid>
+                            <UniformGrid Grid.Column="3" Columns="1">
+                                <TextBlock>Due date (Maximum)</TextBlock>
+                                <xctk:DateTimePicker ToolTip="Equal or Lesser date" ValueChanged="OrdersGridRefresh" Name="FilterOrderDueDateString" Foreground="White">
+                                    <xctk:DateTimePicker.Background>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="Transparent" Offset="1"/>
+                                            <GradientStop Color="#4CFF0000" Offset="0"/>
+                                        </RadialGradientBrush>
+                                    </xctk:DateTimePicker.Background>
+                                </xctk:DateTimePicker>
+
+                            </UniformGrid>
+                            <UniformGrid Grid.Column="4" Columns="1">
+                                <TextBlock>Return date (Maximum)</TextBlock>
+
+                                <xctk:DateTimePicker ToolTip="Equal or Lesser date" ValueChanged="OrdersGridRefresh" Name="FilterOrderReturnDateString" Foreground="White">
+                                    <xctk:DateTimePicker.Background>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="Transparent" Offset="1"/>
+                                            <GradientStop Color="#4CFF0000" Offset="0"/>
+                                        </RadialGradientBrush>
+                                    </xctk:DateTimePicker.Background>
+                                </xctk:DateTimePicker>
+                            </UniformGrid>
+                        </Grid>
+
+                        <DataGrid Name="OrdersCatalog" ToolTip="Right click for options" Grid.Row="1" ItemsSource="{Binding}" LoadingRow="OrdersCatalog_LoadingRow">
+                            <DataGrid.AlternatingRowBackground>
+                                <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                                    <GradientStop Color="#00000000" Offset="0.423"/>
+                                    <GradientStop Color="#FF3E0000" Offset="1"/>
+                                    <GradientStop Color="#B2310000" Offset="0"/>
+                                </LinearGradientBrush>
+                            </DataGrid.AlternatingRowBackground>
+                            <DataGrid.RowBackground>
+                                <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                                    <GradientStop Color="#00000000" Offset="0.423"/>
+                                    <GradientStop Color="#FF3E0000" Offset="1"/>
+                                    <GradientStop Color="#B2310000" Offset="0"/>
+                                </LinearGradientBrush>
+                            </DataGrid.RowBackground>
+                            <DataGrid.Resources>
+                                <Style BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="{x:Type DataGridColumnHeader}">
+                                    <Setter Property="Background" Value="#4C730000" />
+                                    <Setter Property="Foreground" Value="white" />
+                                </Style>
+                            </DataGrid.Resources>
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Return" Click="OrderItem_return">
+                                        <MenuItem.Icon>
+                                            <Image Source="/icons/return.png" Stretch="Uniform"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator></Separator>
+                                    <MenuItem Header="Edit" Click="OrderItem_edit">
+                                        <MenuItem.Icon>
+                                            <Image Source="/icons/edit.png" Stretch="Uniform"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator></Separator>
+                                    <Separator></Separator>
+                                    <MenuItem Header="Delete" Click="OrderItem_delete">
+                                        <MenuItem.Icon>
+                                            <Image Source="/icons/minus.png" Stretch="Uniform"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+                <TabItem Name="Messages" Height="auto">
+                    <TabItem.Header>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="60"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock VerticalAlignment="Bottom" HorizontalAlignment="Center" Height="17">Messages</TextBlock>
+                            <Image Grid.Row="1" VerticalAlignment="Top" Source="icons/media/preview-pane.png">
+                                <Image.Clip>
+                                    <EllipseGeometry Center="30,30" RadiusX="22" RadiusY="22" />
+                                </Image.Clip>
+                            </Image>
+                        </Grid>
+                    </TabItem.Header>
+                    <ScrollViewer>
+                        <TextBlock VerticalAlignment="Stretch" HorizontalAlignment="Stretch" TextAlignment="Left" Name="messages"/>
+                    </ScrollViewer>
+                    
+                </TabItem>
+                
+                <!--FormTab cars clients orders-->
+                <TabItem Name="FormTab" TabIndex="5" Height="auto">
+                    <TabItem.Header>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="60"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock VerticalAlignment="Bottom" HorizontalAlignment="Center">Form panel</TextBlock>
+                            <Image Grid.Row="1" VerticalAlignment="Top" Source="icons/edit.png"/>
+                        </Grid>
+                    </TabItem.Header>
+                    <Grid Name="Admin_panel" Background="#7F000000">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="auto"/>
+                        </Grid.ColumnDefinitions>
+                        <!--Mode selection panel-->
+                        <UniformGrid Columns="1" Width="70" ToolTip="Mode selection" Background="#4C800000" >
+                            <Border>
+                                <UniformGrid Columns="1" MouseDown="SelectAddMode" Cursor="Hand">
+                                    <TextBlock MouseDown="SelectAddMode" Foreground="LightGreen"  VerticalAlignment="Bottom">Entry creation mode</TextBlock>
+                                    <Button MouseDown="SelectAddMode" VerticalAlignment="Bottom" Foreground="LightGreen">
+                                        <Image MouseDown="SelectAddMode" Source="icons/add.png" ToolTip="Click to select ADD mode"/>
+                                    </Button>
+                                </UniformGrid>
+                            </Border>
+                            <Border>
+                                <UniformGrid ToolTip="Here you can select ADD or EDIT mode">
+                                    <TextBlock IsEnabled="False" Name="ModeSelected">
+                                        Select mode before you begin
+                                    </TextBlock>
+                                </UniformGrid>
+                            </Border>
+                            <Border>
+                                <UniformGrid Columns="1" MouseDown="SelectEditMode" Cursor="Hand">
+                                    <Button MouseDown="SelectEditMode" VerticalAlignment="Top" Foreground="Yellow" >
+                                        <Image MouseDown="SelectEditMode" Source="icons/edit.png" ToolTip="Click to select EDIT mode"/>
+                                    </Button>
+                                    <TextBlock MouseDown="SelectEditMode" Foreground="Yellow"  VerticalAlignment="Top">Entry updating mode</TextBlock>
+                                </UniformGrid>
+                            </Border>
+                        </UniformGrid>
+                        <!--Data input panel-->
+                        <TabControl Grid.Column="2" TabStripPlacement="Left" Background="#7F4C0000">
+                            <!--Movie panel-->
+                            <TabItem Width="50" Height="200">
+                                <TabItem.Header>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="1">
+                                            <TextBlock.LayoutTransform>
+                                                <RotateTransform Angle="-90"></RotateTransform>
+                                            </TextBlock.LayoutTransform>
+                                            Movie form
+                                        </TextBlock>
+                                        <Image Grid.Column="0" Source="\icons\car_icon_edit.png"/>
+                                    </Grid>
+                                </TabItem.Header>
+                                <UniformGrid Columns="1" Name="CarForm">
+                                    <!--Main form-->
+                                    <UniformGrid Columns="1">
+                                        <UniformGrid Rows="1">
+                                            <TextBlock ToolTip="Database car ID">Car ID</TextBlock>
+                                            <TextBlock InputScope="Number" Name="CarFormID"/>
+                                        </UniformGrid>
+
+                                        <UniformGrid Rows="1">
+                                            <TextBlock ToolTip="Brand">Brand</TextBlock>
+                                            <TextBox Name="CarFormBrand"/>
+                                        </UniformGrid>
+
+                                        <UniformGrid Rows="1">
+                                            <TextBlock>Year</TextBlock>
+                                            <TextBox InputScope="Number" Name="CarFormYear"/>
+                                        </UniformGrid>
+
+                                        <UniformGrid Rows="1">
+                                            <TextBlock>Model</TextBlock>
+                                            <TextBox Name="CarFormModel"/>
+                                        </UniformGrid>
+
+                                        <UniformGrid Rows="1">
+                                            <TextBlock>Registration</TextBlock>
+                                            <TextBox Name="CarFormRegistration"/>
+                                        </UniformGrid>
+
+                                        <UniformGrid Rows="1">
+                                            <TextBlock ToolTip="Rent price">Rent price</TextBlock>
+                                            <TextBox Name="CarFormRentPrice" InputScope="Number"/>
+                                        </UniformGrid>
+
+                                        <UniformGrid Rows="1">
+                                            <TextBlock>Engine</TextBlock>
+                                            <TextBox Name="CarFormEngine"/>
+                                        </UniformGrid>
+
+                                        <UniformGrid Rows="1">
+                                            <TextBlock>Power</TextBlock>
+                                            <TextBox Name="CarFormPower" InputScope="Number"/>
+                                        </UniformGrid>
+                                    </UniformGrid>
+                                    <!--Selectors-->
+                                    <UniformGrid Columns="1" MaxHeight="60">
+                                        <UniformGrid Rows="1">
+                                            <TextBlock>Body type</TextBlock>
+                                            <ComboBox Name="CarFormBodyTypeID" BorderBrush="Maroon"/>
+                                        </UniformGrid>
+                                        <UniformGrid Rows="1">
+                                            <TextBlock>Fuel type</TextBlock>
+                                            <ComboBox Name="CarFormFuelTypeID" BorderBrush="Maroon"/>
+                                        </UniformGrid>
+
+                                    </UniformGrid>
+                                </UniformGrid>
+                            </TabItem>
+                            <!--Client panel-->
+                            <TabItem Width="50" Height="200">
+                                <TabItem.Header>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="1">
+                                            <TextBlock.LayoutTransform>
+                                                <RotateTransform Angle="-90"></RotateTransform>
+                                            </TextBlock.LayoutTransform>
+                                            Client form
+                                        </TextBlock>
+                                        <Image Grid.Column="0" VerticalAlignment="Center" Source="icons/user-group-woman-woman.png"/>
+                                    </Grid>
+                                </TabItem.Header>
+                                <UniformGrid Columns="1" MaxHeight="200" MaxWidth="350">
+
+                                    <UniformGrid Rows="1">
+                                        <TextBlock ToolTip="Database client ID" HorizontalAlignment="Left">Client ID</TextBlock>
+                                        <TextBlock Name="ClientFormID"/>
+                                    </UniformGrid>
+
+                                    <UniformGrid Rows="1">
+                                        <TextBlock HorizontalAlignment="Left">First name</TextBlock>
+                                        <TextBox Name="ClientFormFirstName"/>
+                                    </UniformGrid>
+
+                                    <UniformGrid Rows="1">
+                                        <TextBlock HorizontalAlignment="Left">Last name</TextBlock>
+                                        <TextBox Name="ClientFormLastName"/>
+                                    </UniformGrid>
+
+                                    <UniformGrid Rows="1">
+                                        <TextBlock HorizontalAlignment="Left">Phone</TextBlock>
+                                        <TextBox InputScope="Number" Name="ClientFormPhone"/>
+                                    </UniformGrid>
+
+                                    <UniformGrid Rows="1">
+                                        <TextBlock HorizontalAlignment="Left">E-Mail</TextBlock>
+                                        <TextBox Name="ClientFormEmail"/>
+                                    </UniformGrid>
+
+                                    <UniformGrid Rows="1">
+                                        <TextBlock HorizontalAlignment="Left">Social security number</TextBlock>
+                                        <TextBox Name="ClientFormSocialsecuritynumber"/>
+                                    </UniformGrid>
+                                        
+                                </UniformGrid>
+                            </TabItem>
+                            <!--Order Panel-->
+                            <TabItem Width="50" Height="200">
+                                <TabItem.Header>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="1">
+                                            <TextBlock.LayoutTransform>
+                                                <RotateTransform Angle="-90"></RotateTransform>
+                                            </TextBlock.LayoutTransform>
+                                            Order form
+                                        </TextBlock>
+                                        <Image Grid.Column="0" Source="icons/cinema/two-tickets.png"/>
+                                    </Grid>
+                                </TabItem.Header>
+                                <UniformGrid Columns="1" MaxHeight="200">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100"></ColumnDefinition>
+                                            <ColumnDefinition></ColumnDefinition>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition></RowDefinition>
+                                            <RowDefinition></RowDefinition>
+                                            <RowDefinition></RowDefinition>
+                                            <RowDefinition></RowDefinition>
+                                            <RowDefinition></RowDefinition>
+                                            <RowDefinition></RowDefinition>
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.Row="0" Grid.Column="0">
+                                            <TextBlock ToolTip="If empty; new one will be created">Order ID</TextBlock>
+                                        </Border>
+                                        <Border Grid.Row="0" Grid.Column="1">
+                                            <TextBlock Name="OrderFormID" ToolTip="Use edit option from context menu in orders catalog"/>
+                                        </Border>
+
+                                        <Border Grid.Row="1" Grid.Column="0">
+                                            <TextBlock ToolTip="Select rent context menu option in car catalog">
+										Car ID
+                                            </TextBlock>
+                                        </Border>
+                                        <Border Grid.Row="1" Grid.Column="1">
+                                            <TextBlock Name="OrderFormCarID"/>
+                                        </Border>
+
+                                        <Border Grid.Row="2" Grid.Column="0">
+                                            <TextBlock  ToolTip="Client selection">Client</TextBlock>
+                                        </Border>
+                                        <Border Grid.Row="2" Grid.Column="1">
+                                            <ComboBox Name="OrderFormClientLNFNID"></ComboBox>
+                                        </Border>
+
+                                        <Border Grid.Row="3" Grid.Column="0">
+                                            <TextBlock ToolTip="Defaults to present date">
+													Rent date
+                                            </TextBlock>
+                                        </Border>
+                                        <Border Grid.Row="3" Grid.Column="1">
+                                            <xctk:DateTimePicker Name="OrderFormRentDate" ToolTip="Defaults to present date" Foreground="White" BorderBrush="DarkRed"/>
+                                        </Border>
+
+                                        <Border Grid.Row="4" Grid.Column="0">
+                                            <TextBlock ToolTip="Set return deadline. Defaults to +3 days">Due date</TextBlock>
+                                        </Border>
+                                        <Border Grid.Row="4" Grid.Column="1">
+                                            <xctk:DateTimePicker ToolTip="Set return deadline. Defaults to +3 days" Name="OrderFormDueDate" Foreground="White" BorderBrush="DarkRed"/>
+                                        </Border>
+
+                                        <Border Grid.Row="5" Grid.Column="0">
+                                            <TextBlock ToolTip="Actual item return date. Enabled only in edit mode. Defaults to current day">
+													Return date
+                                            </TextBlock>
+                                        </Border>
+
+                                        <Border Grid.Row="5" Grid.Column="1">
+                                            <xctk:DateTimePicker Name="OrderFormReturnDate" ToolTip="Actual item return date. Enabled only in edit mode. Defaults to current day" Foreground="White" BorderBrush="DarkRed"/>
+                                        </Border>
+                                    </Grid>
+                                </UniformGrid>
+                            </TabItem>
+                        </TabControl>
+                        <!--Submit buttons-->
+                        <UniformGrid Name="SubmitPanel" Columns="1" Grid.Column="3" Width="50">
+                            <UniformGrid.Background>
+                                <RadialGradientBrush SpreadMethod="Repeat">
+                                    <GradientStop Color="Black" Offset="1"/>
+                                    <GradientStop Color="#FF4E0000" Offset="0.987"/>
+                                </RadialGradientBrush>
+                            </UniformGrid.Background>
+                            <!--Submit movie button-->
+                            <Border Margin="20,0,0,0"><!--misclick safety margin-->
+                                <UniformGrid Columns="1">
+                                    <UniformGrid.Background>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="#7FFF0000" Offset="0"/>
+                                            <GradientStop Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </UniformGrid.Background>
+                                    <TextBlock>
+                                        <TextBlock.LayoutTransform>
+                                            <RotateTransform Angle="90"></RotateTransform>
+                                        </TextBlock.LayoutTransform>
+                                        Submit car</TextBlock>
+                                    <Viewbox>
+                                        <Button MouseDown="SubmitCar">
+                                            <Image MouseDown="SubmitCar" Source="\icons\car_icon_edit.png" ToolTip="Submit car. Bad values will be replaced with blanks">
+                                                <Image.Clip>
+                                                    <EllipseGeometry Center="170,170" RadiusX="130" RadiusY="140" />
+                                                </Image.Clip>
+                                            </Image>
+                                            <Button.Clip>
+                                                <EllipseGeometry Center="170,170" RadiusX="170" RadiusY="170" />
+                                            </Button.Clip>
+                                        </Button>
+                                    </Viewbox>
+                                </UniformGrid>
+                            </Border>
+                            <!--Submit client button-->
+                            <Border Margin="20,0,0,0">
+                                <UniformGrid Columns="1" >
+                                    <UniformGrid.Background>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="#7FFF0000" Offset="0"/>
+                                            <GradientStop Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </UniformGrid.Background>
+                                    <TextBlock>
+                                        <TextBlock.LayoutTransform>
+                                            <RotateTransform Angle="90"></RotateTransform>
+                                        </TextBlock.LayoutTransform>
+                                        Submit client</TextBlock>
+                                    <Viewbox>
+                                        <Button MouseDown="SubmitClient">
+                                            <Image MouseDown="SubmitClient" ToolTip="Submit client. Bad values will be replaced with blanks" VerticalAlignment="Top" Source="icons/user-group-woman-woman.png">
+                                                <Image.Clip>
+                                                    <EllipseGeometry Center="170,170" RadiusX="130" RadiusY="140" />
+                                                </Image.Clip>
+                                            </Image>
+                                            <Button.Clip>
+                                                <EllipseGeometry Center="170,170" RadiusX="170" RadiusY="170" />
+                                            </Button.Clip>
+                                        </Button>
+                                    </Viewbox>
+                                </UniformGrid>
+                            </Border>
+                            <!--Submit order button-->
+                            <Border Margin="20,0,0,0">
+                                <UniformGrid Columns="1">
+                                    <UniformGrid.Background>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="#7FFF0000" Offset="0"/>
+                                            <GradientStop Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </UniformGrid.Background>
+                                    <TextBlock>
+                                        <TextBlock.LayoutTransform>
+                                            <RotateTransform Angle="90"></RotateTransform>
+                                        </TextBlock.LayoutTransform>
+                                        Submit order</TextBlock>
+                                    <Viewbox>
+                                        <Button MouseDown="SubmitOrder">
+                                            <Image MouseDown="SubmitOrder" ToolTip="Submit client. Bad values will be replaced with blanks" Source="icons/cinema/two-tickets.png">
+                                                <Image.Clip>
+                                                    <EllipseGeometry Center="170,170" RadiusX="130" RadiusY="140" />
+                                                </Image.Clip>
+                                            </Image>
+                                            <Button.Clip>
+                                                <EllipseGeometry Center="170,170" RadiusX="170" RadiusY="170" />
+                                            </Button.Clip>
+                                        </Button>
+                                    </Viewbox>
+                                </UniformGrid>
+                            </Border>
+                        </UniformGrid>
+                    </Grid>
+                </TabItem>
+                <!--AttributesTab directors actors formats langs countries-->
+                <TabItem Name="AttributesTab" TabIndex="6" Height="auto">
+                    <TabItem.Header>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="60"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock VerticalAlignment="Bottom" HorizontalAlignment="Center">Attributes panel</TextBlock>
+                            <Image Grid.Row="1" VerticalAlignment="Top" Source="icons/edit.png"/>
+                        </Grid>
+                    </TabItem.Header>
+                    <Grid>
+                            <!--manage atributes-->
+                            <UniformGrid Columns="1" Background="#7F800000">
+                                <!--Body types-->
+                            <Border BorderThickness="1" MaxWidth="500" MaxHeight="100" Background="#7F800000">
+                                            <UniformGrid Columns="1">
+
+                                            <UniformGrid Rows="1">
+                                                <TextBlock Grid.Row="0">Body type</TextBlock>
+                                                <ComboBox Grid.Row="0" Name="SelectBodyTypeIDN" Grid.ColumnSpan="2"></ComboBox>
+                                            </UniformGrid>
+                                            <UniformGrid Rows="1">
+                                                <TextBlock Grid.Row="1">Name</TextBlock>
+                                                <TextBox Grid.Row="1" Name="BodyTypeName" Grid.ColumnSpan="2"></TextBox>
+                                            </UniformGrid>
+                                                
+                                                <UniformGrid></UniformGrid><!--Misclick safety separator-->
+                                                
+                                                <UniformGrid Grid.ColumnSpan="3" Rows="1">
+
+                                                <Viewbox >
+                                                    <Button Cursor="Hand" ToolTip="Delete body type">
+                                                        <Image MouseDown="DeleteBodyType" Source="icons/minus.png"/>
+                                                    </Button>
+                                                </Viewbox>
+
+                                                <Viewbox>
+                                            <Button Cursor="Hand" ToolTip="Update body type">
+                                                <Image MouseDown="UpdateBodyType" Source="icons/edit.png"/>
+                                                    </Button>
+                                                </Viewbox>
+                                                    
+                                                <Viewbox>
+                                                    <Button Cursor="Hand" ToolTip="Add body type">
+                                                        <Image MouseDown="AddBodyType" Source="icons/add.png"/>
+                                                    </Button>
+                                                </Viewbox>
+
+                                            </UniformGrid>
+
+                                            </UniformGrid>
+                                </Border>
+                            <!--Fuel types-->
+                            <Border BorderThickness="1" MaxWidth="500" MaxHeight="100" Background="#7F800000">
+                                    <UniformGrid Columns="1">
+                                        <UniformGrid Rows="1">
+                                            <TextBlock Grid.Row="0">Fuel type</TextBlock>
+                                            <ComboBox Grid.Row="0" Name="SelectFuelTypeIDN" Grid.ColumnSpan="2"></ComboBox>
+                                        </UniformGrid>
+                                        <UniformGrid Rows="1">
+                                            <TextBlock Grid.Row="1">Name</TextBlock>
+                                            <TextBox Grid.Row="1" Name="FuelTypeName" Grid.ColumnSpan="2"></TextBox>
+                                        </UniformGrid>
+
+                                    <UniformGrid></UniformGrid>
+                                    <!--Misclick safety separator-->
+
+                                    <UniformGrid Grid.ColumnSpan="3" Rows="1">
+                                            <Viewbox >
+                                                <Button Cursor="Hand" ToolTip="Delete fuel type">
+                                                    <Image MouseDown="DeleteFuelType" Source="icons/minus.png"/>
+                                                </Button>
+                                            </Viewbox>
+
+                                            <Viewbox>
+                                                <Button Cursor="Hand" ToolTip="Update fuel type">
+                                                <Image MouseDown="UpdateFuelType" Source="icons/edit.png"/>
+                                                </Button>
+                                            </Viewbox>
+
+                                            <Viewbox>
+                                                <Button Cursor="Hand" ToolTip="Add fuel type">
+                                                    <Image MouseDown="AddFuelType" Source="icons/add.png"/>
+                                                </Button>
+                                            </Viewbox>
+                                        </UniformGrid>
+                                    </UniformGrid>
+                                </Border>
+                        </UniformGrid>
+                        
+                    </Grid>
+                </TabItem>
+                <TabItem Name="SQLTab" TabIndex="7" Height="auto">
+                    <TabItem.Header>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="60"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock VerticalAlignment="Bottom" HorizontalAlignment="Center">SQL</TextBlock>
+                            <Image Grid.Row="1" VerticalAlignment="Top" Source="icons/edit.png"/>
+                        </Grid>
+                    </TabItem.Header>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto"/>
+                            <RowDefinition/>
+                            <RowDefinition Height="auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" MouseDown="ListTables" Background="Maroon">Click for available tables. If query contains SELECT database wont be modified</TextBlock>
+
+                        <DataGrid Grid.Row="1" Name="SQLgrid" ItemsSource="{Binding}" FontSize="16" HeadersVisibility="Column" HorizontalContentAlignment="Stretch" AlternationCount="2" BorderBrush="{x:Null}" Background="Transparent" HorizontalGridLinesBrush="#FF460000" VerticalGridLinesBrush="#FF420000" UseLayoutRounding="False">
+                            <DataGrid.AlternatingRowBackground>
+                                <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                                    <GradientStop Color="#00000000" Offset="0.423"/>
+                                    <GradientStop Color="#FF3E0000" Offset="1"/>
+                                    <GradientStop Color="#B2310000" Offset="0"/>
+                                </LinearGradientBrush>
+                            </DataGrid.AlternatingRowBackground>
+                            <DataGrid.RowBackground>
+                                <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                                    <GradientStop Color="#00000000" Offset="0.423"/>
+                                    <GradientStop Color="#FF3E0000" Offset="1"/>
+                                    <GradientStop Color="#B2310000" Offset="0"/>
+                                </LinearGradientBrush>
+                            </DataGrid.RowBackground>
+                            <DataGrid.Resources>
+                                <Style BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="{x:Type DataGridColumnHeader}">
+                                    <Setter Property="Background" Value="#4C730000" />
+                                    <Setter Property="Foreground" Value="white" />
+                                </Style>
+                            </DataGrid.Resources>
+                        </DataGrid>
+
+                        <Grid Grid.Row="3" VerticalAlignment="Bottom" Height="auto" MinHeight="200">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="100"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Name="SQLqueryString" Background="#7F800000" HorizontalContentAlignment="Left" VerticalContentAlignment="Top" >
+                            </TextBox>
+                            <Grid Grid.Column="1" Background="#7F800000">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Background="#3F800000">
+									Click button below to execute query
+                                </TextBlock>
+                                <Button Grid.Row="1" ToolTip="Click to execute query" Click="QueryExecuteButton_Click">
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+            <!--MESSAGE BAR-->
+            <UniformGrid Grid.Row="2" Height="20">
+                <UniformGrid.Background>
+                    <RadialGradientBrush SpreadMethod="Repeat" RadiusY="0.5" RadiusX="0.8">
+                        <GradientStop Color="#7F770000" Offset="1"/>
+                        <GradientStop Color="#7F000000" Offset="0"/>
+                    </RadialGradientBrush>
+                </UniformGrid.Background>
+                <TextBlock Name="messagebar" ToolTip="Last message appears here"></TextBlock>
+            </UniformGrid>
+        </Grid>
+        <!--right decor -->
+        <UniformGrid Grid.Column="2" Width="10">
+            <UniformGrid.Background>
+                <RadialGradientBrush SpreadMethod="Reflect">
+                    <GradientStop Color="Black"/>
+                    <GradientStop Color="#FF821515"/>
+                    <GradientStop Color="#FF6F0000"/>
+                    <GradientStop Color="#00670000"/>
+                    <GradientStop Color="#FF730000" Offset="1"/>
+                </RadialGradientBrush>
+            </UniformGrid.Background>
+        </UniformGrid>
+    </Grid>
+</Window>
