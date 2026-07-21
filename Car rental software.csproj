@@ -13,6 +13,7 @@
     <None Remove="backgrounds\night-over-sasiq-sivash-lake-vf.jpg" />
     <None Remove="cars\astra.jpg" />
     <None Remove="cars\corsa.jpg" />
+    <None Remove="cars\corsa.png" />
     <None Remove="cars\yaris.jpg" />
     <None Remove="icons\add.png" />
     <None Remove="icons\blu-ray.png" />
@@ -65,7 +66,7 @@
   <ItemGroup>
     <Resource Include="backgrounds\night-over-sasiq-sivash-lake-vf.jpg" />
     <Resource Include="cars\astra.jpg" />
-    <Resource Include="cars\corsa.jpg" />
+    <Resource Include="cars\corsa.png" />
     <Resource Include="cars\yaris.jpg" />
     <Resource Include="icons\add.png" />
     <Resource Include="icons\blu-ray.png" />

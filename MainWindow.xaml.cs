@@ -7,6 +7,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 //using System.Runtime.Remoting.Messaging;
 using System.Security.Policy;
@@ -34,12 +35,17 @@ namespace WPF
 {
     public partial class MainWindow : Window
     {
-        string connectionstring = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=\"E:\\university\\Car rental software\\Database.mdf\";Integrated Security=True";
+        //string connectionstring = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=\"E:\\university\\Car rental software\\Database.mdf\";Integrated Security=True;Info=True;User ID=sql;Password=sql;Connect Timeout=30";
+        string connectionstring = Car_rental_software.Properties.Settings.Default.con;
+
         List<Car> cars = new List<Car>();
         public class Car {
-            public string brand, model, body_type, fuel_type, registration, image_path;
+            public string brand { get; set; }
+            public string model { get; set; }
+            public string body_type, fuel_type, registration;
+            public string image_path {get; set;}
             public decimal engine, rent_price;
-            public int id, mileage, year, power;
+            public int id { get; set; } public int mileage, year, power;
             Car() { }
             public Car(int _id, string _brand, string _model, int _year, string _body_type, 
                 string _fuel_type, decimal _engine, int _power, int _mileage, string registration_, 
@@ -173,13 +179,16 @@ namespace WPF
                                 foreach (Car c in cars) {
                                     CarGallery.Items.Add(c);
                                     }
-                                var uri = new Uri(carimagepath,UriKind.Relative);
-                                var bitmap = new BitmapImage(uri);
-                                CarGallery.Items.Add(bitmap);
+                                //var uri = new Uri(carimagepath,UriKind.Relative);
+                                //var bitmap = new BitmapImage(uri);
+                                //bitmap.DecodePixelWidth = 300;
+                                //bitmap.DecodePixelHeight = 300;
+                                //CarGallery.Items.Add(bitmap);
                             }
                         }
                     }
                 }
+                log("cars count: " + cars.Count());
             }
             catch (Exception ex)
             {
@@ -411,8 +420,6 @@ namespace WPF
         {
             try
             {
-                //string connectionstring = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=\"E:\\university\\Car rental software\\Database.mdf\";Integrated Security=True";
-                //string strConnection = Properties.Settings.Default.WPF_DBConnectionString;
                 SqlConnection con = new SqlConnection(connectionstring);
 
                 SqlCommand sqlCmd = new SqlCommand();
@@ -438,8 +445,6 @@ namespace WPF
         {
             try
             {
-                //string connectionstring = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=\"E:\\university\\Car rental software\\Database.mdf\";Integrated Security=True";
-                //string strConnection = Properties.Settings.Default.WPF_DBConnectionString;
                 SqlConnection con = new SqlConnection(connectionstring);
 
                 SqlCommand sqlCmd = new SqlCommand();
@@ -1306,7 +1311,7 @@ namespace WPF
         }
        
         //Existing row Deletion
-        private void DeleteFuelType(object sender, MouseButtonEventArgs e)
+        private void DeleteFuelType(object sender, MouseButtonEventArgs e)//todo
         {
             //      //remove bad values
             //      //check if combobox item exists in collection (in case of value insertion instead of selection)
@@ -1348,7 +1353,7 @@ namespace WPF
             //      }
             //      else message("No item selected"); //MessageBox.Show("No item selected");
         }
-        private void DeleteBodyType(object sender, MouseButtonEventArgs e)
+        private void DeleteBodyType(object sender, MouseButtonEventArgs e)//todo
         {
       //      //remove bad values
       //      //check if combobox item exists in collection (in case of value insertion instead of selection)

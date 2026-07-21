@@ -512,28 +512,15 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="FileItemStyle" TargetType="{x:Type ListViewItem}">
-            <Setter Property="Margin" Value="5,5,5,5"/>
-            <Setter Property="Padding" Value="0,0,0,0"/>
             <Setter Property="Background" Value="#4C800000"/>
+            <Setter Property="Foreground" Value="White"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ListViewItem}">
-                        <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
-                            <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                            <StackPanel HorizontalAlignment="Stretch"  VerticalAlignment="Stretch">
-                                <ContentPresenter/>
-                            </StackPanel>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="BorderBrush" Value="blue"/>
+                    <Setter Property="BorderBrush" Value="Maroon"/>
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="BorderBrush" Value="Red"/>
+                    <Setter Property="BorderBrush" Value="Black"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -667,21 +654,29 @@
                                 <RowDefinition Height="20"></RowDefinition>
                             </Grid.RowDefinitions>
                             <!--Images-->
-                            <ListView Name="CarGallery" ItemsSource="{Binding cars}" Background="#4C800000" 
+                            <ListView Name="CarGallery" Background="#4C800000" 
                                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                         ItemContainerStyle="{StaticResource FileItemStyle}">
                                 <ListView.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <WrapPanel/>
+                                        <UniformGrid/>
                                     </ItemsPanelTemplate>
                                 </ListView.ItemsPanel>
 
                                 <ListView.ItemTemplate>
                                     <DataTemplate>
-                                        <DockPanel>
-                                            <Image Source="{Binding}"/>
-                                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding model}"/>
-                                        </DockPanel>
+                                        <Grid MouseDown="GetCarInfo">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition></RowDefinition>
+                                                <RowDefinition></RowDefinition>
+                                                <RowDefinition></RowDefinition>
+                                                <RowDefinition></RowDefinition>
+                                            </Grid.RowDefinitions>
+                                            <Image Grid.Row="0" MaxHeight="300" MaxWidth="300" Source="{Binding image_path}"/>
+                                            <TextBlock Grid.Row="1" Height="20" DockPanel.Dock="Bottom" Text="{Binding id}" TextAlignment="Center"/>
+                                            <TextBlock Grid.Row="2" Height="20" DockPanel.Dock="Bottom" Text="{Binding brand}" TextAlignment="Center"/>
+                                            <TextBlock Grid.Row="3" Height="20" DockPanel.Dock="Bottom" Text="{Binding model}" TextAlignment="Center"/>
+                                        </Grid>
                                     </DataTemplate>
                                 </ListView.ItemTemplate>
                             </ListView>
@@ -700,7 +695,7 @@
                         </Grid>
                         <!-- Car parameters -->
                         <ScrollViewer Grid.Column="1">
-                            <TextBlock VerticalAlignment="Stretch" HorizontalAlignment="Stretch"></TextBlock>
+                            <TextBlock Name="CarInfo" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"></TextBlock>
                         </ScrollViewer>
                         
                     </Grid>

@@ -26,11 +26,11 @@ namespace Car_rental_software.Properties {
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.ConnectionString)]
-        [global::System.Configuration.DefaultSettingValueAttribute("Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\\Database.mdf;" +
-            "Persist Security Info=True;User ID=sql;Password=sql;Connect Timeout=30")]
-        public string connection {
+        [global::System.Configuration.DefaultSettingValueAttribute("Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=E:\\UNIVERSITY\\CAR RENTAL SOFT" +
+            "WARE\\DATABASE.MDF;Persist Security Info=True;Connect Timeout=30")]
+        public string con {
             get {
-                return ((string)(this["connection"]));
+                return ((string)(this["con"]));
             }
         }
     }

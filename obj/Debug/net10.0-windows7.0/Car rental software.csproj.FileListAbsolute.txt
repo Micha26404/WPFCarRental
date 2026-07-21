@@ -41,6 +41,7 @@ E:\university\Car rental software\obj\Debug\net10.0-windows7.0\Car rental softwa
 E:\university\Car rental software\obj\Debug\net10.0-windows7.0\Car rental software.AssemblyInfoInputs.cache
 E:\university\Car rental software\obj\Debug\net10.0-windows7.0\Car rental software.AssemblyInfo.cs
 E:\university\Car rental software\obj\Debug\net10.0-windows7.0\Car rental software.csproj.CoreCompileInputs.cache
+E:\university\Car rental software\obj\Debug\net10.0-windows7.0\Car rental software.sourcelink.json
 E:\university\Car rental software\obj\Debug\net10.0-windows7.0\Car rent.B17302F1.Up2Date
 E:\university\Car rental software\obj\Debug\net10.0-windows7.0\Car rental software.dll
 E:\university\Car rental software\obj\Debug\net10.0-windows7.0\refint\Car rental software.dll
