@@ -665,7 +665,7 @@
 
                                 <ListView.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid MouseDown="GetCarInfo">
+                                        <Grid MouseUp="GetCarInfo">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition></RowDefinition>
                                                 <RowDefinition></RowDefinition>
@@ -695,7 +695,7 @@
                         </Grid>
                         <!-- Car parameters -->
                         <ScrollViewer Grid.Column="1">
-                            <TextBlock Name="CarInfo" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"></TextBlock>
+                            <TextBlock Name="CarInfo" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Left"></TextBlock>
                         </ScrollViewer>
                         
                     </Grid>

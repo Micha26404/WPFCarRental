@@ -1,44 +1,42 @@
-﻿using Microsoft.Win32;
-using System;
+﻿//using Microsoft.Win32;
+//using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
+//using System.Collections.Generic;
+//using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Runtime.CompilerServices;
+//using System.IO;
+//using System.Linq;
+//using System.Reflection;
+//using System.Runtime.CompilerServices;
 //using System.Runtime.Remoting.Messaging;
-using System.Security.Policy;
-using System.Text;
+//using System.Security.Policy;
+//using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
+//using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Data;
-using System.Windows.Documents;
+//using System.Windows.Controls.Primitives;
+//using System.Windows.Data;
+//using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Interop;
+//using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using System.Windows.Threading;
-using Xceed.Wpf.AvalonDock.Controls;
-using static System.Net.Mime.MediaTypeNames;
+//using System.Windows.Media.Imaging;
+//using System.Windows.Navigation;
+//using System.Windows.Shapes;
+//using System.Windows.Threading;
+//using Xceed.Wpf.AvalonDock.Controls;
+//using static System.Net.Mime.MediaTypeNames;
 using xctk = Xceed.Wpf.Toolkit;
 //using System.Runtime.Remoting.Channels;
-
 namespace WPF
 {
     public partial class MainWindow : Window
     {
         //string connectionstring = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=\"E:\\university\\Car rental software\\Database.mdf\";Integrated Security=True;Info=True;User ID=sql;Password=sql;Connect Timeout=30";
         string connectionstring = Car_rental_software.Properties.Settings.Default.con;
-
-        List<Car> cars = new List<Car>();
+        //List<Car> cars = new List<Car>();
         public class Car {
             public string brand { get; set; }
             public string model { get; set; }
@@ -47,12 +45,20 @@ namespace WPF
             public decimal engine, rent_price;
             public int id { get; set; } public int mileage, year, power;
             Car() { }
-            public Car(int _id, string _brand, string _model, int _year, string _body_type, 
-                string _fuel_type, decimal _engine, int _power, int _mileage, string registration_, 
-                decimal rent_price_, string image_path_) {
-                id = _id; mileage = _mileage; year = _year; power = _power;
-                engine = _engine; rent_price = rent_price_;
-                registration = registration_; image_path = image_path_; model = _model; brand = _brand; body_type = _body_type;
+            public Car(int _id, string _brand, string _model, int _year, string _body_type, string _fuel_type,
+                decimal _engine, int _power, int _mileage, string registration_, decimal rent_price_, string image_path_) {
+                id = _id;
+                brand = _brand;
+                model = _model;
+                body_type = _body_type;
+                fuel_type = _fuel_type;
+                year = _year;
+                power = _power;
+                engine = _engine; 
+                mileage = _mileage;
+                rent_price = rent_price_;
+                registration = registration_;
+                image_path = image_path_;
             }
         }
         void log(string log) {
@@ -112,9 +118,10 @@ namespace WPF
         public void CarsGridRefresh(object sender, EventArgs e)
         {
             //clear and fill image_paths list
-            cars.Clear();
+            //cars.Clear();
             //query to fill list
             //string query = "Select image_path from cars";
+            CarGallery.ItemsSource = null;
             string query =
                 "select cars.id, cars.brand, cars.model, body_types.name as body_type, cars.year, " +
                 "fuel_types.name as fuel_type, cars.engine, cars.power, cars.mileage, " +
@@ -122,7 +129,7 @@ namespace WPF
                 "from cars " +
                 "join fuel_types on fuel_types.id=cars.fuel_type_id " +
                 "join body_types on body_types.id=cars.body_type_id";
-            log(query);
+            log("car grid refresh");
             try
             {
                 //getquery(clients_dt, query);
@@ -174,30 +181,42 @@ namespace WPF
 
                                 Car car = new Car(carid, carbrand, carmodel, caryear, carbodytype, carfueltype,
                                     carengine, carpower, carmileage, carregistration, carrentprice, carimagepath);
-                                cars.Add(car);
+                                //cars.Add(car);
                                 //CarGallery.ItemsSource = cars;
-                                foreach (Car c in cars) {
-                                    CarGallery.Items.Add(c);
-                                    }
-                                //var uri = new Uri(carimagepath,UriKind.Relative);
-                                //var bitmap = new BitmapImage(uri);
-                                //bitmap.DecodePixelWidth = 300;
-                                //bitmap.DecodePixelHeight = 300;
-                                //CarGallery.Items.Add(bitmap);
+                                //foreach (Car c in cars) {
+                                    CarGallery.Items.Add(car);
+                                log(car.fuel_type);
+                                //    }
                             }
                         }
                     }
                 }
-                log("cars count: " + cars.Count());
+                //log("cars count: " + cars.Count());
             }
             catch (Exception ex)
             {
-                
                 //Error.Text = ex.Message;
                 exception(ex);
             }
         }
-        void ShowCarDetails(object sender, EventArgs e) { }
+        void GetCarInfo(object sender, EventArgs e) {
+            var car = CarGallery.SelectedItem as Car;
+            if (car is not null && CarInfo.Text.Split(" ")[0] != car.id.ToString()) {//only on different item selected
+                CarInfo.Text = "";
+                //CarInfo.Text += car.id;
+                CarInfo.Text += "brand:\t\t"+car.brand+"\n";
+                CarInfo.Text += "model:\t\t"+car.model+"\n";
+                CarInfo.Text += "brand:\t\t"+car.brand+"\n";
+                CarInfo.Text += "body type:\t"+car.body_type+"\n";
+                CarInfo.Text += "fuel type:\t"+car.fuel_type+"\n";
+                CarInfo.Text += "year:\t\t"+car.year+"\n";
+                CarInfo.Text += "engine:\t\t"+((float)car.engine)+" litre\n";
+                CarInfo.Text += "power:\t\t"+car.power+"\n";
+                CarInfo.Text += "mileage:\t\t"+car.mileage+"\n";
+                CarInfo.Text += "rent price:\t"+((float)car.rent_price)+"\n";
+                CarInfo.Text += "registration:\t"+car.registration;
+            }
+        }
         //void DeleteBodyType(object sender, EventArgs e) { }
         //void UpdateBodyType(object sender, EventArgs e) { }
         //void AddBodyType(object sender, EventArgs e) { }
@@ -207,6 +226,7 @@ namespace WPF
 
         public void ClientsGridRefresh(object sender, EventArgs e)
         {
+            log("clients grid refresh");
             string query = "Select " +
                 "id as ID," +
                 "last_name as 'Last name', first_name as 'First name', phone as Phone, email as Email from clients";
@@ -248,7 +268,6 @@ namespace WPF
             try
             {
                 getquery(clients_dt, query);
-                log(query);
             }
             catch (Exception ex)
             {
@@ -258,6 +277,7 @@ namespace WPF
         }
         public void OrdersGridRefresh(object sender, EventArgs e)
         {
+            log("orders grid refresh");
             string query = "Select " +
                 "orders.id as ID," +
                 "CONCAT(clients.last_name,' ',clients.first_name,' ',clients.id) as Client," +
@@ -324,7 +344,6 @@ namespace WPF
             try
             {
                 getquery(orders_dt, query);
-                log(query);
             }
             catch (Exception ex)
             {
@@ -408,7 +427,7 @@ namespace WPF
 
                 sqlDataAdap.Fill(dt);
                 con.Close();
-                log(query);
+                //log(query);
             }
             catch (Exception ex)
             {
@@ -433,7 +452,7 @@ namespace WPF
                 con.Close();
                 grid.ItemsSource = null;
                 grid.ItemsSource = dtRecord.DefaultView;
-                log(query);
+                //log(query);
             }
             catch (Exception ex)
             {
@@ -458,7 +477,7 @@ namespace WPF
                 sqlDataAdap.Fill(dtRecord);
                 con.Close();
                 return dtRecord.Rows[0][0].ToString();
-                log(query);
+                //log(query);
             }
             catch (Exception ex)
             {
