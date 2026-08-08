@@ -5,6 +5,7 @@ using System.Collections;
 //using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
+using System.Security.Cryptography;
 //using System.IO;
 //using System.Linq;
 //using System.Reflection;
@@ -22,6 +23,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 //using System.Windows.Interop;
 using System.Windows.Media;
+using System.Xml.Linq;
 //using System.Windows.Media.Imaging;
 //using System.Windows.Navigation;
 //using System.Windows.Shapes;
@@ -46,7 +48,7 @@ namespace WPF
             public int id { get; set; } public int mileage, year, power;
             Car() { }
             public Car(int _id, string _brand, string _model, int _year, string _body_type, string _fuel_type,
-                decimal _engine, int _power, int _mileage, string registration_, decimal rent_price_, string image_path_) {
+                decimal _engine, int _power, int _mileage, string _registration, decimal _rent_price, string _image_path) {
                 id = _id;
                 brand = _brand;
                 model = _model;
@@ -56,9 +58,25 @@ namespace WPF
                 power = _power;
                 engine = _engine; 
                 mileage = _mileage;
-                rent_price = rent_price_;
-                registration = registration_;
-                image_path = image_path_;
+                rent_price = _rent_price;
+                registration = _registration;
+                image_path = _image_path;
+            }
+        }
+        public class Body_type {
+            public string name { get; set; }
+            public int id { get; set; }
+            public Body_type(int _id, string _name) {
+                id = _id;
+                name = _name;
+            }
+        }
+        public class Fuel_type {
+            public string name { get; set; }
+            public int id { get; set; }
+            public Fuel_type(int _id, string _name) {
+                id = _id;
+                name = _name;
             }
         }
         void log(string log) {
@@ -113,7 +131,6 @@ namespace WPF
         //DataTable cars_dt = new DataTable();
         DataTable clients_dt = new DataTable();
         DataTable orders_dt = new DataTable();
-
         //Grid Refreshes
         public void CarsGridRefresh(object sender, EventArgs e)
         {
@@ -217,13 +234,6 @@ namespace WPF
                 CarInfo.Text += "registration:\t"+car.registration;
             }
         }
-        //void DeleteBodyType(object sender, EventArgs e) { }
-        //void UpdateBodyType(object sender, EventArgs e) { }
-        //void AddBodyType(object sender, EventArgs e) { }
-        //void DeleteFuelType(object sender, EventArgs e) { }
-        //void UpdateFuelType(object sender, EventArgs e) { }
-        //void AddFuelType(object sender, EventArgs e) { }
-
         public void ClientsGridRefresh(object sender, EventArgs e)
         {
             log("clients grid refresh");
@@ -357,15 +367,9 @@ namespace WPF
         }
         public void AttributesComboboxesRefresh()
         {
-            //Actors
-            //ComboboxRefresh(DeleteActorLNFNID, "select actors.last_name,actors.first_name,actors.id from actors left outer join Cars on actors.id=Cars.actor_id where Cars.actor_id is null");
-            //ComboboxRefresh(UpdateActorLNFNID, "select last_name,first_name,id from actors");
-
-            //Directors
-            //ComboboxRefresh(DeleteDirectorLNFNID, "select directors.last_name,directors.first_name,directors.id from directors left outer join Cars on directors.id=Cars.director_id where Cars.director_id is null");
-            //ComboboxRefresh(UpdateDirectorLNFNID, "select last_name,first_name,id from directors");
+            ComboboxRefresh(SelectBodyTypeIDN, "select name, id from body_types");
+            ComboboxRefresh(SelectFuelTypeIDN, "select name, id from fuel_types");
         }
-
         //Queries
         private void QueryExecuteButton_Click(object sender, RoutedEventArgs e)
         {
@@ -397,7 +401,7 @@ namespace WPF
                 //MessageBox.Show("no rows affected:\n" + ex.ToString());
                 message("no rows affected:\n" + ex.ToString());
             }
-        }   //nonquery with error feedback
+        }   //nonquery with error feedback - used only in sql tab
         public void SQLquery()//selects between set and get query
         {
             if (SQLqueryString.Text != string.Empty)
@@ -486,7 +490,6 @@ namespace WPF
                 return null;
             }
         }//old query for single row to string
-
         public void ComboboxRefresh(ComboBox combo, string query)
         {
             combo.Items.Clear();
@@ -530,7 +533,6 @@ namespace WPF
             DataRowView rowview = OrdersCatalog.SelectedItem as DataRowView;
             return int.Parse(rowview.Row["ID"].ToString());
         }
-
         //FormTab
         private void SubmitOrder(object sender, MouseButtonEventArgs e)
         {
@@ -943,7 +945,6 @@ namespace WPF
             else message("Car id not set. Use edit context menu option from Cars catalog"); //MessageBox.Show("Car id not set. Use edit context menu option from Cars catalog");
             */
         }
-
         //Clearing Forms
         public void CarClearForm()
         {/*
@@ -983,7 +984,6 @@ namespace WPF
             OrderFormDueDate.Text = null;
             OrderFormReturnDate.Text = null;
         }
-
         //ClientsTab right click menu
         //Fills existing client data into form in admin panel (edit client option)
         private void ClientItem_edit(object sender, RoutedEventArgs e)
@@ -1143,12 +1143,10 @@ namespace WPF
 						WHERE id = @id";
                 var cmd = new SqlCommand(sql, connection);
                 cmd.Parameters.AddWithValue("@id", getorder_id());
-                cmd.ExecuteNonQuery();
+                message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
             }
-            //setquery("delete from orders where id=" + getorder_id());
             OrdersGridRefresh(null, null);
         }
-
         //Form Submit Mode Selector
         bool edit_mode = false;//Selected action mode on submit form. Add on False, overwrite on True
         private void SelectAddMode(object sender, MouseButtonEventArgs e)
@@ -1211,211 +1209,147 @@ namespace WPF
                 "Langs (languages)");
         }
         //AttributePanel
+        //fuel_types
         private void AddFuelType(object sender, MouseButtonEventArgs e)
         {
             using (var connection = new SqlConnection(connectionstring))
             {
                 connection.Open();
-                var sql = @"INSERT INTO actors(first_name, last_name) VALUES(@first_name, @last_name)";
+                var sql = @"INSERT INTO fuel_types(id, name) VALUES(@id, @name)";
                 using (var cmd = new SqlCommand(sql, connection))
                 {
-                    //cmd.Parameters.AddWithValue("@first_name", AddActorFirstName.Text);
-                    //cmd.Parameters.AddWithValue("@last_name", AddActorLastName.Text);
-                    //MessageBox.Show("Rows affected: " + cmd.ExecuteNonQuery().ToString());
+                    cmd.Parameters.AddWithValue("@name", BodyTypeName.Text);
                     message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
                 }
             }
-            //setquery("Insert into actors (first_name,last_name) values(" + AddActorFirstName.Text + "," + AddActorLastName.Text +")");
             //refresh actors combobox
-            //ComboboxRefresh(UpdateActorLNFNID, "select last_name,first_name,id from actors");
-            //ComboboxRefresh(CarFormActorLNFNID, "select last_name,first_name,id from actors");
-            //ComboboxRefresh(DeleteActorLNFNID, "select actors.last_name,actors.first_name,actors.id from actors left outer join Cars on actors.id=Cars.actor_id where Cars.actor_id is null");
+            ComboboxRefresh(SelectFuelTypeIDN, "select name, id from body_types");
         }
+        private void UpdateFuelType(object sender, MouseButtonEventArgs e)
+        {
+            if (SelectFuelTypeIDN.Text != "")
+            {
+                MessageBoxResult messageBoxResult = System.Windows.MessageBox.Show("Are you sure?", "Delete Confirmation", System.Windows.MessageBoxButton.YesNo);
+                if (messageBoxResult == MessageBoxResult.No) { return; }
+                string id = SelectFuelTypeIDN.Text.Split(' ').Last();
+
+                using (var connection = new SqlConnection(connectionstring))
+                {
+                    connection.Open();
+                    var sql = @"UPDATE fuel_types
+						SET name = @name,
+						WHERE id = @id";
+                    var cmd = new SqlCommand(sql, connection);
+                    cmd.Parameters.AddWithValue("@name", FuelTypeName.Text);
+                    cmd.Parameters.AddWithValue("@id", id);
+                    message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
+                }
+                //refresh actors combobox
+                ComboboxRefresh(SelectFuelTypeIDN, "select name, id from fuel_types");
+            }
+            else message("No item selected");
+        }
+        private void DeleteFuelType(object sender, MouseButtonEventArgs e)
+        {
+            if (SelectFuelTypeIDN.Text != "")
+            {
+                MessageBoxResult messageBoxResult = System.Windows.MessageBox.Show("Are you sure attribute is not in use?", "Delete Confirmation", System.Windows.MessageBoxButton.YesNo);
+                if (messageBoxResult == MessageBoxResult.No) { return; }
+
+                string id = SelectFuelTypeIDN.Text.Split(' ').Last();
+
+                using (var connection = new SqlConnection(connectionstring))
+                {
+                    connection.Open();
+                    var sql = @"delete from fuel_types
+						WHERE id = @id";
+                    var cmd = new SqlCommand(sql, connection);
+                    cmd.Parameters.AddWithValue("@id", id);
+                    try
+                    {
+                        message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
+                    }
+                    catch (Exception ex) {
+                        //message(ex.Message);
+                        message("Deletion failed: Attribute is still in use");
+                    }
+                }
+                //refresh actors combobox
+                ComboboxRefresh(SelectFuelTypeIDN, "select name, id from fuel_types");
+            }
+            else message("No item selected");
+        }
+        //body_types
         private void AddBodyType(object sender, MouseButtonEventArgs e)
         {
             using (var connection = new SqlConnection(connectionstring))
             {
                 connection.Open();
-                var sql = @"INSERT INTO directors(first_name, last_name) VALUES(@first_name, @last_name)";
+                var sql = @"INSERT INTO body_types(id, name) VALUES(@id, @name)";
                 using (var cmd = new SqlCommand(sql, connection))
                 {
-                    //cmd.Parameters.AddWithValue("@first_name", AddDirectorFirstName.Text);
-                    //cmd.Parameters.AddWithValue("@last_name", AddDirectorLastName.Text);
-                    //MessageBox.Show("Rows affected: " + cmd.ExecuteNonQuery().ToString());
+                    cmd.Parameters.AddWithValue("@name", BodyTypeName.Text);
                     message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
                 }
             }
-            //setquery("Insert into directors (first_name,last_name) values(" + AddActorFirstName.Text + "," + AddActorLastName.Text + ")");
             //refresh directors combobox
-            //ComboboxRefresh(CarFormDirectorLNFNID, "select last_name,first_name,id from directors");
-            //ComboboxRefresh(UpdateDirectorLNFNID, "select last_name,first_name,id from directors");
-            //ComboboxRefresh(DeleteDirectorLNFNID, "select directors.last_name,directors.first_name,directors.id from directors left outer join Cars on directors.id=Cars.director_id where Cars.director_id is null");
-        }
-        
-        //Existing row updating
-        private void UpdateFuelType(object sender, MouseButtonEventArgs e)
-        {
-      //      //remove bad values
-      //      //check if combobox item exists in collection (in case of value insertion instead of selection)
-      //      bool exists = false;
-      //      foreach (string item in UpdateActorLNFNID.Items)
-      //      {
-      //          exists = item == UpdateActorLNFNID.Text;
-      //          if (exists) break;
-      //      }
-      //      if (exists == false) UpdateActorLNFNID.Text = "- 1";
-
-      //      if (UpdateActorLNFNID.Text != "- 1")
-      //      {
-      //          //combobox contains last_name first_name id
-      //          string actor_id = UpdateActorLNFNID.Text.Split(' ').Last();
-
-      //          using (var connection = new SqlConnection(connectionstring))
-      //          {
-      //              connection.Open();
-      //              var sql = @"UPDATE actors
-						//SET last_name = @last_name, first_name = @first_name
-						//WHERE id = @id";
-      //              var cmd = new SqlCommand(sql, connection);
-      //              cmd.Parameters.AddWithValue("@last_name", UpdateActorLastName.Text);
-      //              cmd.Parameters.AddWithValue("@first_name", UpdateActorFirstName.Text);
-      //              cmd.Parameters.AddWithValue("@id", actor_id);
-      //              //MessageBox.Show("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-      //              message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-      //          }
-      //          //refresh actors combobox
-      //          ComboboxRefresh(CarFormActorLNFNID, "select last_name,first_name,id from actors");
-      //          ComboboxRefresh(UpdateActorLNFNID, "select last_name,first_name,id from actors");
-      //          ComboboxRefresh(DeleteActorLNFNID, "select actors.last_name,actors.first_name,actors.id from actors left outer join Cars on actors.id=Cars.actor_id where Cars.actor_id is null");
-      //      }
-      //      else message("No item selected"); //MessageBox.Show("No item selected");
+            ComboboxRefresh(SelectBodyTypeIDN, "select name, id from body_types");
         }
         private void UpdateBodyType(object sender, MouseButtonEventArgs e)
         {
-      //      //remove bad values
-      //      //check if combobox item exists in collection (in case of value insertion instead of selection)
-      //      bool exists = false;
-      //      foreach (string item in UpdateDirectorLNFNID.Items)
-      //      {
-      //          exists = item == UpdateDirectorLNFNID.Text;
-      //          if (exists) break;
-      //      }
-      //      if (exists == false) UpdateDirectorLNFNID.Text = "- 1";
+            if (SelectBodyTypeIDN.Text != "")
+            {
+                MessageBoxResult messageBoxResult = System.Windows.MessageBox.Show("Are you sure?", "Delete Confirmation", System.Windows.MessageBoxButton.YesNo);
+                if (messageBoxResult == MessageBoxResult.No) { return; }
+                string id = SelectBodyTypeIDN.Text.Split(' ').Last();
 
-      //      if (UpdateDirectorLNFNID.Text != "- 1")
-      //      {
-      //          //combobox contains last_name first_name id
-      //          string director_id = UpdateDirectorLNFNID.Text.Split(' ').Last();
-
-      //          using (var connection = new SqlConnection(connectionstring))
-      //          {
-      //              connection.Open();
-      //              var sql = @"UPDATE directors
-						//SET last_name = @last_name, first_name = @first_name
-						//WHERE id = @id";
-      //              var cmd = new SqlCommand(sql, connection);
-      //              //cmd.Parameters.AddWithValue("@last_name", UpdateDirectorLastName.Text);
-      //              //cmd.Parameters.AddWithValue("@first_name", UpdateDirectorFirstName.Text);
-      //              cmd.Parameters.AddWithValue("@id", director_id);
-      //              //MessageBox.Show("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-      //              message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-      //          }
-      //          //refresh directors combobox
-      //          //ComboboxRefresh(CarFormDirectorLNFNID, "select last_name,first_name,id from directors");
-      //          //ComboboxRefresh(UpdateDirectorLNFNID, "select last_name,first_name,id from directors");
-      //          ComboboxRefresh(DeleteDirectorLNFNID, "select directors.last_name,directors.first_name,directors.id from directors left outer join Cars on directors.id=Cars.director_id where Cars.director_id is null");
-
-      //      }
-      //      else message("No item selected"); //MessageBox.Show("No item selected");
+                using (var connection = new SqlConnection(connectionstring))
+                {
+                    connection.Open();
+                    var sql = @"UPDATE body_types
+						SET name = @name,
+						WHERE id = @id";
+                    var cmd = new SqlCommand(sql, connection);
+                    cmd.Parameters.AddWithValue("@name", BodyTypeName.Text);
+                    cmd.Parameters.AddWithValue("@id", id);
+                    message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
+                }
+                //refresh actors combobox
+                ComboboxRefresh(SelectBodyTypeIDN, "select name, id from body_types");
+            }
+            else message("No item selected");
         }
-       
-        //Existing row Deletion
-        private void DeleteFuelType(object sender, MouseButtonEventArgs e)//todo
+        private void DeleteBodyType(object sender, MouseButtonEventArgs e)
         {
-            //      //remove bad values
-            //      //check if combobox item exists in collection (in case of value insertion instead of selection)
-            //      bool exists = false;
-            //      foreach (string item in DeleteActorLNFNID.Items)
-            //      {
-            //          exists = item == DeleteActorLNFNID.Text;
-            //          if (exists) break;
-            //      }
-            //      if (exists == false) DeleteActorLNFNID.Text = "- 1";
+            if (SelectBodyTypeIDN.Text != "")
+            {
+                MessageBoxResult messageBoxResult = System.Windows.MessageBox.Show("Are you sure attribute is not in use?", "Delete Confirmation", System.Windows.MessageBoxButton.YesNo);
+                if (messageBoxResult == MessageBoxResult.No) { return; }
 
-            //      if (DeleteActorLNFNID.Text != "- 1")
-            //      {
-            //          //combobox contains last_name first_name id
-            //          string actor_id = DeleteActorLNFNID.Text.Split(' ').Last();
+                string id = SelectBodyTypeIDN.Text.Split(' ').Last();
 
-            //          using (var connection = new SqlConnection(connectionstring))
-            //          {
-            //              connection.Open();
-            //              var sql = @"delete from actors
-            //WHERE id = @id";
-            //              var cmd = new SqlCommand(sql, connection);
-            //              cmd.Parameters.AddWithValue("@id", actor_id);
-            //              try
-            //              {
-            //                  message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-            //                  log(sql);
-            //              }
-            //              catch (Exception ex)
-            //              {
-            //                  //Error.Text=ex.Message;
-            //                  exception(ex);
-            //              }
-            //          }
-            //          //refresh actors combobox
-            //          ComboboxRefresh(CarFormActorLNFNID, "select last_name,first_name,id from actors");
-            //          ComboboxRefresh(UpdateActorLNFNID, "select last_name,first_name,id from actors");
-            //          ComboboxRefresh(DeleteActorLNFNID, "select actors.last_name,actors.first_name,actors.id from actors left outer join Cars on actors.id=Cars.actor_id where Cars.actor_id is null");
-            //      }
-            //      else message("No item selected"); //MessageBox.Show("No item selected");
+                using (var connection = new SqlConnection(connectionstring))
+                {
+                    connection.Open();
+                    var sql = @"delete from body_types
+						WHERE id = @id";
+                    var cmd = new SqlCommand(sql, connection);
+                    cmd.Parameters.AddWithValue("@id", id);
+                    try
+                    {
+                        message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
+                    }
+                    catch (Exception ex)
+                    {
+                        //message(ex.Message);
+                        message("Deletion failed: Attribute is still in use");
+                    }
+                }
+                //refresh actors combobox
+                ComboboxRefresh(SelectBodyTypeIDN, "select name, id from body_types");
+            }
+            else message("No item selected");
         }
-        private void DeleteBodyType(object sender, MouseButtonEventArgs e)//todo
-        {
-      //      //remove bad values
-      //      //check if combobox item exists in collection (in case of value insertion instead of selection)
-      //      bool exists = false;
-      //      foreach (string item in DeleteDirectorLNFNID.Items)
-      //      {
-      //          exists = item == DeleteDirectorLNFNID.Text;
-      //          if (exists) break;
-      //      }
-      //      if (exists == false) DeleteDirectorLNFNID.Text = "- 1";
-
-      //      if (DeleteDirectorLNFNID.Text != "- 1")
-      //      {
-      //          //combobox contains last_name first_name id
-      //          string director_id = DeleteDirectorLNFNID.Text.Split(' ').Last();
-
-      //          using (var connection = new SqlConnection(connectionstring))
-      //          {
-      //              connection.Open();
-      //              var sql = @"delete from directors
-						//WHERE id = @id";
-      //              var cmd = new SqlCommand(sql, connection);
-      //              cmd.Parameters.AddWithValue("@id", director_id);
-      //              try
-      //              {
-      //                  message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-                          //log(sql)
-      //              }
-      //              catch (Exception ex)
-      //              {
-      //                  //Error.Text=ex.Message;
-      //                  exception(ex);
-      //              }
-      //          }
-      //          //setquery("delete from directors where id=" + director_id + ")");
-      //          //refresh directors combobox
-      //          ComboboxRefresh(CarFormDirectorLNFNID, "select last_name,first_name,id from directors");
-      //          ComboboxRefresh(UpdateDirectorLNFNID, "select last_name,first_name,id from directors");
-      //          ComboboxRefresh(DeleteDirectorLNFNID, "select directors.last_name,directors.first_name,directors.id from directors left outer join Cars on directors.id=Cars.director_id where Cars.director_id is null");
-      //      }
-      //      else message("No item selected"); //MessageBox.Show("No item selected");
-        }
-     
         //row counters
         private void CarsCatalog_LoadingRow(object sender, DataGridRowEventArgs e)
         {

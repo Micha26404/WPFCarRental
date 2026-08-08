@@ -17,7 +17,7 @@
       "VerticalTabListWidth": 256,
       "DocumentGroups": [
         {
-          "DockedWidth": 3,
+          "DockedWidth": 2,
           "SelectedChildIndex": 0,
           "Children": [
             {
@@ -35,7 +35,7 @@
           ]
         },
         {
-          "DockedWidth": 13,
+          "DockedWidth": 14,
           "SelectedChildIndex": 0,
           "Children": [
             {
@@ -46,7 +46,7 @@
               "RelativeDocumentMoniker": "MainWindow.xaml.cs",
               "ToolTip": "E:\\university\\Car rental software\\MainWindow.xaml.cs*",
               "RelativeToolTip": "MainWindow.xaml.cs*",
-              "ViewState": "AgIAAE4AAAAAAAAAAAA0wNQAAAArAAAAAAAAAA==",
+              "ViewState": "AgIAAJsEAAAAAAAAAAA1wAMFAAAaAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-07-27T08:42:39.637Z",
               "EditorCaption": ""
