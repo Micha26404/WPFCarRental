@@ -679,6 +679,27 @@
                                         </Grid>
                                     </DataTemplate>
                                 </ListView.ItemTemplate>
+                                <ListView.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Rent" Click="CarsItem_rent">
+                                            <MenuItem.Icon>
+                                                <Image Source="/icons/edit.png" Stretch="Uniform"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Edit" Click="CarsItem_edit">
+                                            <MenuItem.Icon>
+                                                <Image Source="/icons/edit.png" Stretch="Uniform"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator></Separator>
+                                        <Separator></Separator>
+                                        <MenuItem Header="Delete" Click="CarsItem_delete">
+                                            <MenuItem.Icon>
+                                                <Image Source="/icons/minus.png" Stretch="Uniform"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </ListView.ContextMenu>
                             </ListView>
                             <!--<Item count-->
                             <UniformGrid Grid.Row="1" VerticalAlignment="Bottom" ToolTip="Car count">
@@ -701,7 +722,7 @@
                     </Grid>
                 </TabItem>
 
-                <TabItem Name="ClientsTab" TabIndex="2" Height="auto">
+                <TabItem Name="ClientsTab" TabIndex="1" Height="auto">
                     <TabItem.Header>
                         <Grid>
                             <Grid.RowDefinitions>
@@ -786,7 +807,7 @@
                         </DataGrid>
                     </Grid>
                 </TabItem>
-                <TabItem Name="OrdersTab" TabIndex="3" Height="auto">
+                <TabItem Name="OrdersTab" TabIndex="2" Height="auto">
                     <TabItem.Header>
                         <Grid>
                             <Grid.RowDefinitions>
@@ -912,7 +933,7 @@
                         </DataGrid>
                     </Grid>
                 </TabItem>
-                <TabItem Name="Messages" Height="auto">
+                <TabItem Name="Messages" TabIndex="3" Height="auto">
                     <TabItem.Header>
                         <Grid>
                             <Grid.RowDefinitions>
@@ -934,7 +955,7 @@
                 </TabItem>
                 
                 <!--FormTab cars clients orders-->
-                <TabItem Name="FormTab" TabIndex="5" Height="auto">
+                <TabItem Name="FormTab" TabIndex="4" Height="auto">
                     <TabItem.Header>
                         <Grid>
                             <Grid.RowDefinitions>
@@ -952,35 +973,9 @@
                             <ColumnDefinition/>
                             <ColumnDefinition Width="auto"/>
                         </Grid.ColumnDefinitions>
-                        <!--Mode selection panel-->
-                        <UniformGrid Columns="1" Width="70" ToolTip="Mode selection" Background="#4C800000" >
-                            <Border>
-                                <UniformGrid Columns="1" MouseDown="SelectAddMode" Cursor="Hand">
-                                    <TextBlock MouseDown="SelectAddMode" Foreground="LightGreen"  VerticalAlignment="Bottom">Entry creation mode</TextBlock>
-                                    <Button MouseDown="SelectAddMode" VerticalAlignment="Bottom" Foreground="LightGreen">
-                                        <Image MouseDown="SelectAddMode" Source="icons/add.png" ToolTip="Click to select ADD mode"/>
-                                    </Button>
-                                </UniformGrid>
-                            </Border>
-                            <Border>
-                                <UniformGrid ToolTip="Here you can select ADD or EDIT mode">
-                                    <TextBlock IsEnabled="False" Name="ModeSelected">
-                                        Select mode before you begin
-                                    </TextBlock>
-                                </UniformGrid>
-                            </Border>
-                            <Border>
-                                <UniformGrid Columns="1" MouseDown="SelectEditMode" Cursor="Hand">
-                                    <Button MouseDown="SelectEditMode" VerticalAlignment="Top" Foreground="Yellow" >
-                                        <Image MouseDown="SelectEditMode" Source="icons/edit.png" ToolTip="Click to select EDIT mode"/>
-                                    </Button>
-                                    <TextBlock MouseDown="SelectEditMode" Foreground="Yellow"  VerticalAlignment="Top">Entry updating mode</TextBlock>
-                                </UniformGrid>
-                            </Border>
-                        </UniformGrid>
                         <!--Data input panel-->
-                        <TabControl Grid.Column="2" TabStripPlacement="Left" Background="#7F4C0000">
-                            <!--Movie panel-->
+                        <TabControl Grid.Column="2" Name="FormTabs" TabStripPlacement="Left" Background="#7F4C0000">
+                            <!--Car panel-->
                             <TabItem Width="50" Height="200">
                                 <TabItem.Header>
                                     <Grid>
@@ -992,66 +987,104 @@
                                             <TextBlock.LayoutTransform>
                                                 <RotateTransform Angle="-90"></RotateTransform>
                                             </TextBlock.LayoutTransform>
-                                            Movie form
+                                            Car form
                                         </TextBlock>
                                         <Image Grid.Column="0" Source="\icons\car_icon_edit.png"/>
                                     </Grid>
                                 </TabItem.Header>
-                                <UniformGrid Columns="1" Name="CarForm">
+                                <UniformGrid Columns="1" Name="CarForm" MaxHeight="400" MaxWidth="500">
                                     <!--Main form-->
-                                    <UniformGrid Columns="1">
+                                    <Border>
                                         <UniformGrid Rows="1">
                                             <TextBlock ToolTip="Database car ID">Car ID</TextBlock>
                                             <TextBlock InputScope="Number" Name="CarFormID"/>
                                         </UniformGrid>
+                                    </Border>
 
-                                        <UniformGrid Rows="1">
+                                    <Border>
+                                    <UniformGrid Rows="1">
                                             <TextBlock ToolTip="Brand">Brand</TextBlock>
                                             <TextBox Name="CarFormBrand"/>
                                         </UniformGrid>
+                                    </Border>
 
-                                        <UniformGrid Rows="1">
+                                    <Border>
+                                    <UniformGrid Rows="1">
                                             <TextBlock>Year</TextBlock>
                                             <TextBox InputScope="Number" Name="CarFormYear"/>
                                         </UniformGrid>
+                                    </Border>
 
-                                        <UniformGrid Rows="1">
+                                    <Border>
+                                    <UniformGrid Rows="1">
                                             <TextBlock>Model</TextBlock>
                                             <TextBox Name="CarFormModel"/>
                                         </UniformGrid>
+                                    </Border>
 
-                                        <UniformGrid Rows="1">
+                                    <Border>
+                                    <UniformGrid Rows="1">
                                             <TextBlock>Registration</TextBlock>
                                             <TextBox Name="CarFormRegistration"/>
                                         </UniformGrid>
+                                    </Border>
 
-                                        <UniformGrid Rows="1">
+                                    <Border>
+                                    <UniformGrid Rows="1">
                                             <TextBlock ToolTip="Rent price">Rent price</TextBlock>
                                             <TextBox Name="CarFormRentPrice" InputScope="Number"/>
                                         </UniformGrid>
+                                    </Border>
 
-                                        <UniformGrid Rows="1">
+                                    <Border>
+                                    <UniformGrid Rows="1">
                                             <TextBlock>Engine</TextBlock>
                                             <TextBox Name="CarFormEngine"/>
                                         </UniformGrid>
+                                    </Border>
 
-                                        <UniformGrid Rows="1">
+                                    <Border>
+                                    <UniformGrid Rows="1">
                                             <TextBlock>Power</TextBlock>
                                             <TextBox Name="CarFormPower" InputScope="Number"/>
                                         </UniformGrid>
-                                    </UniformGrid>
+                                    </Border>
                                     <!--Selectors-->
-                                    <UniformGrid Columns="1" MaxHeight="60">
+                                    <Border>
                                         <UniformGrid Rows="1">
                                             <TextBlock>Body type</TextBlock>
-                                            <ComboBox Name="CarFormBodyTypeID" BorderBrush="Maroon"/>
+                                            <ComboBox Name="CarFormBodyTypeNameID" BorderBrush="Maroon"/>
                                         </UniformGrid>
+                                    </Border>
+                            
+                                    <Border>
                                         <UniformGrid Rows="1">
                                             <TextBlock>Fuel type</TextBlock>
-                                            <ComboBox Name="CarFormFuelTypeID" BorderBrush="Maroon"/>
+                                            <ComboBox Name="CarFormFuelTypeNameID" BorderBrush="Maroon"/>
                                         </UniformGrid>
-
+                                    </Border>
+                                    <!--Buttons-->
+                                    <Separator></Separator>
+                                    <Border>
+                                    <UniformGrid Rows="1" MaxHeight="100">
+                                        <UniformGrid Columns="1">
+                                            <TextBlock>Update existing item</TextBlock>
+                                            <Viewbox>
+                                                <Button Cursor="Hand" ToolTip="Add body type">
+                                                        <Image MouseDown="UpdateCar" Source="icons/edit.png"/>
+                                                </Button>
+                                            </Viewbox>
+                                        </UniformGrid>
+                                        <UniformGrid Columns="1">
+                                            <TextBlock>Add new item</TextBlock>
+                                            <Viewbox>
+                                                <Button Cursor="Hand" ToolTip="Add body type">
+                                                    <Image MouseDown="AddCar" Source="icons/add.png"/>
+                                                </Button>
+                                            </Viewbox>
+                                        </UniformGrid>
                                     </UniformGrid>
+                                    </Border>
                                 </UniformGrid>
                             </TabItem>
                             <!--Client panel-->
@@ -1071,38 +1104,71 @@
                                         <Image Grid.Column="0" VerticalAlignment="Center" Source="icons/user-group-woman-woman.png"/>
                                     </Grid>
                                 </TabItem.Header>
-                                <UniformGrid Columns="1" MaxHeight="200" MaxWidth="350">
+                                <UniformGrid Columns="1" MaxHeight="300" MaxWidth="500">
 
+                                    <Border>
                                     <UniformGrid Rows="1">
                                         <TextBlock ToolTip="Database client ID" HorizontalAlignment="Left">Client ID</TextBlock>
                                         <TextBlock Name="ClientFormID"/>
-                                    </UniformGrid>
+                                        </UniformGrid>
+                                    </Border>
 
-                                    <UniformGrid Rows="1">
+                                    <Border>
+                                        <UniformGrid Rows="1">
                                         <TextBlock HorizontalAlignment="Left">First name</TextBlock>
                                         <TextBox Name="ClientFormFirstName"/>
                                     </UniformGrid>
-
+                                    </Border>
+                                    
+                                    <Border>
                                     <UniformGrid Rows="1">
                                         <TextBlock HorizontalAlignment="Left">Last name</TextBlock>
                                         <TextBox Name="ClientFormLastName"/>
                                     </UniformGrid>
+                                    </Border>
 
+                                    <Border>
                                     <UniformGrid Rows="1">
                                         <TextBlock HorizontalAlignment="Left">Phone</TextBlock>
                                         <TextBox InputScope="Number" Name="ClientFormPhone"/>
                                     </UniformGrid>
+                                    </Border>
 
+                                    <Border>
                                     <UniformGrid Rows="1">
                                         <TextBlock HorizontalAlignment="Left">E-Mail</TextBlock>
                                         <TextBox Name="ClientFormEmail"/>
                                     </UniformGrid>
+                                    </Border>
 
+                                    <Border>
                                     <UniformGrid Rows="1">
                                         <TextBlock HorizontalAlignment="Left">Social security number</TextBlock>
                                         <TextBox Name="ClientFormSocialsecuritynumber"/>
                                     </UniformGrid>
-                                        
+                                    </Border>
+                                    <!--Buttons-->
+                                    <Separator></Separator>
+                                    <Border>
+                                    <UniformGrid Rows="1" MaxHeight="100">
+                                        <UniformGrid Columns="1">
+                                            <TextBlock>Update existing item</TextBlock>
+                                            <Viewbox>
+                                                <Button Cursor="Hand" ToolTip="Add body type">
+                                                    <Image MouseDown="UpdateClient" Source="icons/edit.png"/>
+                                                </Button>
+                                            </Viewbox>
+                                        </UniformGrid>
+                                        <UniformGrid Columns="1">
+                                            <TextBlock>Add new item</TextBlock>
+                                            <Viewbox>
+                                                <Button Cursor="Hand" ToolTip="Add body type">
+                                                    <Image MouseDown="AddBodyType" Source="icons/add.png"/>
+                                                </Button>
+                                            </Viewbox>
+                                        </UniformGrid>
+                                    </UniformGrid>
+                                    </Border>
                                 </UniformGrid>
                             </TabItem>
                             <!--Order Panel-->
@@ -1122,169 +1188,97 @@
                                         <Image Grid.Column="0" Source="icons/cinema/two-tickets.png"/>
                                     </Grid>
                                 </TabItem.Header>
-                                <UniformGrid Columns="1" MaxHeight="200">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="100"></ColumnDefinition>
-                                            <ColumnDefinition></ColumnDefinition>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition></RowDefinition>
-                                            <RowDefinition></RowDefinition>
-                                            <RowDefinition></RowDefinition>
-                                            <RowDefinition></RowDefinition>
-                                            <RowDefinition></RowDefinition>
-                                            <RowDefinition></RowDefinition>
-                                        </Grid.RowDefinitions>
+                                <UniformGrid Columns="1" MaxHeight="300" MaxWidth="600">
+                                    <UniformGrid Rows="1">
                                         <Border Grid.Row="0" Grid.Column="0">
                                             <TextBlock ToolTip="If empty; new one will be created">Order ID</TextBlock>
                                         </Border>
                                         <Border Grid.Row="0" Grid.Column="1">
                                             <TextBlock Name="OrderFormID" ToolTip="Use edit option from context menu in orders catalog"/>
                                         </Border>
+                                    </UniformGrid>
 
+                                    <UniformGrid Rows="1">
                                         <Border Grid.Row="1" Grid.Column="0">
                                             <TextBlock ToolTip="Select rent context menu option in car catalog">
-										Car ID
+Car ID
                                             </TextBlock>
                                         </Border>
                                         <Border Grid.Row="1" Grid.Column="1">
                                             <TextBlock Name="OrderFormCarID"/>
                                         </Border>
-
+                                    </UniformGrid>
+                                    
+                                    <UniformGrid Rows="1">
                                         <Border Grid.Row="2" Grid.Column="0">
                                             <TextBlock  ToolTip="Client selection">Client</TextBlock>
                                         </Border>
                                         <Border Grid.Row="2" Grid.Column="1">
                                             <ComboBox Name="OrderFormClientLNFNID"></ComboBox>
                                         </Border>
+                                    </UniformGrid>
 
+                                    <UniformGrid Rows="1">
                                         <Border Grid.Row="3" Grid.Column="0">
                                             <TextBlock ToolTip="Defaults to present date">
-													Rent date
+												Rent date
                                             </TextBlock>
                                         </Border>
                                         <Border Grid.Row="3" Grid.Column="1">
                                             <xctk:DateTimePicker Name="OrderFormRentDate" ToolTip="Defaults to present date" Foreground="White" BorderBrush="DarkRed"/>
                                         </Border>
+                                    </UniformGrid>
 
+                                    <UniformGrid Rows="1">
                                         <Border Grid.Row="4" Grid.Column="0">
                                             <TextBlock ToolTip="Set return deadline. Defaults to +3 days">Due date</TextBlock>
                                         </Border>
                                         <Border Grid.Row="4" Grid.Column="1">
                                             <xctk:DateTimePicker ToolTip="Set return deadline. Defaults to +3 days" Name="OrderFormDueDate" Foreground="White" BorderBrush="DarkRed"/>
                                         </Border>
+                                    </UniformGrid>
 
+                                    <UniformGrid Rows="1">
                                         <Border Grid.Row="5" Grid.Column="0">
                                             <TextBlock ToolTip="Actual item return date. Enabled only in edit mode. Defaults to current day">
-													Return date
+										Return date
                                             </TextBlock>
                                         </Border>
 
                                         <Border Grid.Row="5" Grid.Column="1">
                                             <xctk:DateTimePicker Name="OrderFormReturnDate" ToolTip="Actual item return date. Enabled only in edit mode. Defaults to current day" Foreground="White" BorderBrush="DarkRed"/>
                                         </Border>
-                                    </Grid>
+                                    </UniformGrid>
+                                       
+                                    <!--Buttons-->
+                                    <Separator></Separator>
+                                    <Border>
+                                    <UniformGrid Rows="1" MaxHeight="100">
+                                        <UniformGrid Columns="1">
+                                            <TextBlock>Update existing item</TextBlock>
+                                            <Viewbox>
+                                                <Button Cursor="Hand" ToolTip="Add body type">
+                                                    <Image MouseDown="AddBodyType" Source="icons/edit.png"/>
+                                                </Button>
+                                            </Viewbox>
+                                        </UniformGrid>
+                                        <UniformGrid Columns="1">
+                                            <TextBlock>Add new item</TextBlock>
+                                            <Viewbox>
+                                                <Button Cursor="Hand" ToolTip="Add body type">
+                                                    <Image MouseDown="AddBodyType" Source="icons/add.png"/>
+                                                </Button>
+                                            </Viewbox>
+                                        </UniformGrid>
+                                    </UniformGrid>
+                                    </Border>
                                 </UniformGrid>
                             </TabItem>
                         </TabControl>
-                        <!--Submit buttons-->
-                        <UniformGrid Name="SubmitPanel" Columns="1" Grid.Column="3" Width="50">
-                            <UniformGrid.Background>
-                                <RadialGradientBrush SpreadMethod="Repeat">
-                                    <GradientStop Color="Black" Offset="1"/>
-                                    <GradientStop Color="#FF4E0000" Offset="0.987"/>
-                                </RadialGradientBrush>
-                            </UniformGrid.Background>
-                            <!--Submit movie button-->
-                            <Border Margin="20,0,0,0"><!--misclick safety margin-->
-                                <UniformGrid Columns="1">
-                                    <UniformGrid.Background>
-                                        <RadialGradientBrush>
-                                            <GradientStop Color="#7FFF0000" Offset="0"/>
-                                            <GradientStop Offset="1"/>
-                                        </RadialGradientBrush>
-                                    </UniformGrid.Background>
-                                    <TextBlock>
-                                        <TextBlock.LayoutTransform>
-                                            <RotateTransform Angle="90"></RotateTransform>
-                                        </TextBlock.LayoutTransform>
-                                        Submit car</TextBlock>
-                                    <Viewbox>
-                                        <Button MouseDown="SubmitCar">
-                                            <Image MouseDown="SubmitCar" Source="\icons\car_icon_edit.png" ToolTip="Submit car. Bad values will be replaced with blanks">
-                                                <Image.Clip>
-                                                    <EllipseGeometry Center="170,170" RadiusX="130" RadiusY="140" />
-                                                </Image.Clip>
-                                            </Image>
-                                            <Button.Clip>
-                                                <EllipseGeometry Center="170,170" RadiusX="170" RadiusY="170" />
-                                            </Button.Clip>
-                                        </Button>
-                                    </Viewbox>
-                                </UniformGrid>
-                            </Border>
-                            <!--Submit client button-->
-                            <Border Margin="20,0,0,0">
-                                <UniformGrid Columns="1" >
-                                    <UniformGrid.Background>
-                                        <RadialGradientBrush>
-                                            <GradientStop Color="#7FFF0000" Offset="0"/>
-                                            <GradientStop Offset="1"/>
-                                        </RadialGradientBrush>
-                                    </UniformGrid.Background>
-                                    <TextBlock>
-                                        <TextBlock.LayoutTransform>
-                                            <RotateTransform Angle="90"></RotateTransform>
-                                        </TextBlock.LayoutTransform>
-                                        Submit client</TextBlock>
-                                    <Viewbox>
-                                        <Button MouseDown="SubmitClient">
-                                            <Image MouseDown="SubmitClient" ToolTip="Submit client. Bad values will be replaced with blanks" VerticalAlignment="Top" Source="icons/user-group-woman-woman.png">
-                                                <Image.Clip>
-                                                    <EllipseGeometry Center="170,170" RadiusX="130" RadiusY="140" />
-                                                </Image.Clip>
-                                            </Image>
-                                            <Button.Clip>
-                                                <EllipseGeometry Center="170,170" RadiusX="170" RadiusY="170" />
-                                            </Button.Clip>
-                                        </Button>
-                                    </Viewbox>
-                                </UniformGrid>
-                            </Border>
-                            <!--Submit order button-->
-                            <Border Margin="20,0,0,0">
-                                <UniformGrid Columns="1">
-                                    <UniformGrid.Background>
-                                        <RadialGradientBrush>
-                                            <GradientStop Color="#7FFF0000" Offset="0"/>
-                                            <GradientStop Offset="1"/>
-                                        </RadialGradientBrush>
-                                    </UniformGrid.Background>
-                                    <TextBlock>
-                                        <TextBlock.LayoutTransform>
-                                            <RotateTransform Angle="90"></RotateTransform>
-                                        </TextBlock.LayoutTransform>
-                                        Submit order</TextBlock>
-                                    <Viewbox>
-                                        <Button MouseDown="SubmitOrder">
-                                            <Image MouseDown="SubmitOrder" ToolTip="Submit client. Bad values will be replaced with blanks" Source="icons/cinema/two-tickets.png">
-                                                <Image.Clip>
-                                                    <EllipseGeometry Center="170,170" RadiusX="130" RadiusY="140" />
-                                                </Image.Clip>
-                                            </Image>
-                                            <Button.Clip>
-                                                <EllipseGeometry Center="170,170" RadiusX="170" RadiusY="170" />
-                                            </Button.Clip>
-                                        </Button>
-                                    </Viewbox>
-                                </UniformGrid>
-                            </Border>
-                        </UniformGrid>
                     </Grid>
                 </TabItem>
                 <!--AttributesTab directors actors formats langs countries-->
-                <TabItem Name="AttributesTab" TabIndex="6" Height="auto">
+                <TabItem Name="AttributesTab" TabIndex="5" Height="auto">
                     <TabItem.Header>
                         <Grid>
                             <Grid.RowDefinitions>
@@ -1377,7 +1371,7 @@
                         
                     </Grid>
                 </TabItem>
-                <TabItem Name="SQLTab" TabIndex="7" Height="auto">
+                <TabItem Name="SQLTab" TabIndex="6" Height="auto">
                     <TabItem.Header>
                         <Grid>
                             <Grid.RowDefinitions>

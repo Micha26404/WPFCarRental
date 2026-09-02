@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Car rental software")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+61a6c2b398b98ca87f828033ec98e87bde689d7a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+22c95026cacc42564f94883619ff5f41f36d404e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Car rental software")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Car rental software")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

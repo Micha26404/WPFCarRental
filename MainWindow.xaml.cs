@@ -38,7 +38,6 @@ namespace WPF
     {
         //string connectionstring = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=\"E:\\university\\Car rental software\\Database.mdf\";Integrated Security=True;Info=True;User ID=sql;Password=sql;Connect Timeout=30";
         string connectionstring = Car_rental_software.Properties.Settings.Default.con;
-        //List<Car> cars = new List<Car>();
         public class Car {
             public string brand { get; set; }
             public string model { get; set; }
@@ -520,7 +519,7 @@ namespace WPF
                 combo.Items.Add(row.Trim());
             }
         }//Combobox items clear and fill (refresh)
-         //ID getters
+        //id getters
         public int getclient_id()
         {
             //get selected item id from selected row
@@ -534,237 +533,131 @@ namespace WPF
             return int.Parse(rowview.Row["ID"].ToString());
         }
         //FormTab
-        private void SubmitOrder(object sender, MouseButtonEventArgs e)
+        private void AddOrder(object sender, MouseButtonEventArgs e)
         {
-            //check if client exists (in case of value insertion instead of selection)
-            bool exists = false;
-            foreach (string item in OrderFormClientLNFNID.Items)
+            //Order needs: car_id, client_id, rent_date, due_date.
+
+            //dates validation.
+            DateTime RentDate;
+            if (DateTime.TryParse(OrderFormRentDate.Text, out RentDate)) ;
+            else
             {
-                exists = item == OrderFormClientLNFNID.Text;
-                if (exists) break;
+                message("Error: Malformed rent date!");
+                return;
             }
-            if (exists == false) OrderFormClientLNFNID.Text = "null 1";
-
-            //Proceed on client and Car set
-            if (OrderFormClientLNFNID.Text != "null 1" && OrderFormCarID.Text != "")
+            DateTime DueDate;
+            if (DateTime.TryParse(OrderFormDueDate.Text, out DueDate)) ;
+            else
             {
-                //get number of copies left available
-                int copies_left = 0;
-
+                message("Error: Malformed due date!");
+                return;
+            }
+            if (DueDate < RentDate) {
+                message("Error: Due date older than rent date!");
+            }
+            string client_id = OrderFormClientLNFNID.Text.Split(" ").Last();
+            string car_id = OrderFormCarID.Text.Split(" ").Last();
+            //add order
+            try
+            {
                 using (var connection = new SqlConnection(connectionstring))
                 {
                     connection.Open();
-                    var sql = @"select left_count from Cars where id=@id";
-                    var cmd = new SqlCommand(sql, connection);
-                    cmd.Parameters.AddWithValue("@id", OrderFormCarID.Text);
-                    copies_left = int.Parse(cmd.ExecuteScalar().ToString());
-                }
-                string Car_id = OrderFormClientLNFNID.Text.Split().Last();
-                //add mode if copies available
-                if (edit_mode == false && copies_left > 0)
-                {
-                    //date creation preparation with default values
-                    int rentdd = int.Parse(getquery("select day(GETDATE())"));
-                    int rentmm = int.Parse(getquery("select month(GETDATE())"));
-                    int rentyy = int.Parse(getquery("select year(GETDATE())"));
-
-                    int duedd = int.Parse(getquery("select day(GETDATE()+3)"));
-                    int duemm = int.Parse(getquery("select month(GETDATE()+3)"));
-                    int dueyy = int.Parse(getquery("select year(GETDATE()+3)"));
-
-                    //var for all date error strings
-                    string msg = "";
-
-                    //dates validation. Defaults if not valid. Else set correct values
-                    DateTime test;
-                    if (!DateTime.TryParse(OrderFormRentDate.Text, out test)) msg = "Invalid rent date. Today will be set\n";
-                    else
+                    var sql = @"Insert into Orders (client_id,Car_id,rent_date,due_date) " +
+                                "values(@client_id,@Car_id,@rent_date,@due_date)";
+                    using (var cmd = new SqlCommand(sql, connection))
                     {
-                        rentdd = test.Day;
-                        rentmm = test.Month;
-                        rentyy = test.Year;
-                    }
-                    if (!DateTime.TryParse(OrderFormDueDate.Text, out test)) msg += "Invalid due date. Today +3 days will be set\n";
-                    else
-                    {
-                        //set due date if not lower than rent date
-                        DateTime testRentDate = new DateTime(rentyy, rentmm, rentdd);
-                        DateTime testDueDate = new DateTime(test.Year, test.Month, test.Day);
-
-                        int correct = testDueDate.CompareTo(testRentDate);
-                        if (correct >= 0)
-                        {
-                            duedd = test.Day;
-                            duemm = test.Month;
-                            dueyy = test.Year;
-                        }
-                        else msg += "Due date lower than rent date. Today +3 days will be set\n";
-                    }
-                    DateTime RentDate = new DateTime(rentyy, rentmm, rentdd);
-                    DateTime DueDate = new DateTime(dueyy, duemm, duedd);
-
-                    //show all date errors in 1 message
-                    if (msg != "") message(msg); //MessageBox.Show(msg);
-                    //dates might exceed valid values
-                    try
-                    {
-                        using (var connection = new SqlConnection(connectionstring))
-                        {
-                            connection.Open();
-                            var sql = @"Insert into Orders (client_id,Car_id,rent_date,due_date) " +
-                                "values(@client_id,@Car_id," +
-                                "@rent_date,@due_date)";
-                            using (var cmd = new SqlCommand(sql, connection))
-                            {
-                                cmd.Parameters.AddWithValue("@client_id", Car_id);
-                                cmd.Parameters.AddWithValue("@Car_id", OrderFormCarID.Text);
-                                cmd.Parameters.AddWithValue("@rent_date", RentDate);
-                                cmd.Parameters.AddWithValue("@due_date", DueDate);
-                                //MessageBox.Show("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-                                message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-                                OrdersGridRefresh(null, null);
-                                //decrement Car copies available when client rents a copy
-                                copies_left--;
-                                OrderClearForm();
-
-                                log(sql);
-                            }
-                            //update copies left
-                            sql = @"update Cars set left_count=@left_count where id=@id";
-                            using (var cmd = new SqlCommand(sql, connection))
-                            {
-                                cmd.Parameters.AddWithValue("@id", Car_id);
-                                cmd.Parameters.AddWithValue("@left_count", copies_left);
-                                cmd.ExecuteNonQuery();
-                                //CarsGridRefresh(null, null);
-                            }
-                            log(sql);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        //Error.Text=ex.Message; 
-                        exception(ex);
+                        cmd.Parameters.AddWithValue("@client_id", client_id);
+                        cmd.Parameters.AddWithValue("@Car_id", car_id);
+                        cmd.Parameters.AddWithValue("@rent_date", RentDate);
+                        cmd.Parameters.AddWithValue("@due_date", DueDate);
+                        message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
+                        OrdersGridRefresh(null, null);
+                        OrderClearForm();
+                        message("Rental registered");
                     }
                 }
-                //add mode no copies left
-                else if (edit_mode == false && copies_left <= 0) message("No copies left to rent"); //MessageBox.Show("No copies left to rent");
-                //edit mode
-                else if (edit_mode == true && OrderFormID.Text != "")
-                {
-                    //date creation preparation with default values
-                    int rentdd = int.Parse(getquery("select day(GETDATE())"));
-                    int rentmm = int.Parse(getquery("select month(GETDATE())"));
-                    int rentyy = int.Parse(getquery("select year(GETDATE())"));
-
-                    int duedd = int.Parse(getquery("select day(GETDATE()+3)"));
-                    int duemm = int.Parse(getquery("select month(GETDATE()+3)"));
-                    int dueyy = int.Parse(getquery("select year(GETDATE()+3)"));
-
-                    int returndd = int.Parse(getquery("select day(GETDATE())"));
-                    int returnmm = int.Parse(getquery("select month(GETDATE())"));
-                    int returnyy = int.Parse(getquery("select year(GETDATE())"));
-
-                    //var for all date error strings
-                    string msg = "";
-
-                    //dates validation. Defaults if not valid. Else set correct values
-                    DateTime test;
-                    if (!DateTime.TryParse(OrderFormRentDate.Text, out test)) msg = "Invalid rent date. Today will be set\n";
-                    else
-                    {
-                        rentdd = test.Day;
-                        rentmm = test.Month;
-                        rentyy = test.Year;
-                    }
-                    if (!DateTime.TryParse(OrderFormDueDate.Text, out test)) msg += "Invalid due date. Today +3 days will be set\n";
-                    else
-                    {
-                        //set due date if not lower than rent date
-                        DateTime testRentDate = new DateTime(rentyy, rentmm, rentdd);
-                        DateTime testDueDate = new DateTime(test.Year, test.Month, test.Day);
-
-                        int later = testDueDate.CompareTo(testRentDate);
-                        if (later >= 0)
-                        {
-                            duedd = test.Day;
-                            duemm = test.Month;
-                            dueyy = test.Year;
-                        }
-                        else msg += "Due date lower than rent date. Today +3 days will be set\n";
-                    }
-                    if (!DateTime.TryParse(OrderFormReturnDate.Text, out test)) msg += "Invalid return date. Today will be set";
-                    else
-                    {
-                        //set due date if not lower than rent date
-                        DateTime testDueDate = new DateTime(test.Year, test.Month, test.Day);
-                        DateTime testReturnDate = new DateTime(returnyy, returnmm, returndd);
-
-                        int later = testDueDate.CompareTo(testReturnDate);
-                        if (later >= 0)
-                        {
-                            returndd = test.Day;
-                            returnmm = test.Month;
-                            returnyy = test.Year;
-                        }
-                        else msg += "Return date lower than due date. Today will be set\n";
-                    }
-                    DateTime RentDate = new DateTime(rentyy, rentmm, rentdd);
-                    DateTime DueDate = new DateTime(dueyy, duemm, duedd);
-                    DateTime ReturnDate = new DateTime(returnyy, returnmm, returndd);
-
-                    //show all date errors in 1 message
-                    if (msg != "") message(msg); //MessageBox.Show(msg);
-                    //dates might exceed valid values
-                    try
-                    {
-                        using (var connection = new SqlConnection(connectionstring))
-                        {
-                            connection.Open();
-                            var sql = @"update orders set client_id=@client_id, Car_id=@Car_id," +
-                                "rent_date=@rent_date, due_date=@due_date, return_date=@return_date " +
-                                "where id=@id";
-                            using (var cmd = new SqlCommand(sql, connection))
-                            {
-                                cmd.Parameters.AddWithValue("@id", OrderFormID.Text);
-                                cmd.Parameters.AddWithValue("@client_id", OrderFormClientLNFNID.Text.Split(' ').Last());
-                                cmd.Parameters.AddWithValue("@Car_id", OrderFormCarID.Text);
-                                cmd.Parameters.AddWithValue("@rent_date", RentDate);
-                                cmd.Parameters.AddWithValue("@due_date", DueDate);
-                                cmd.Parameters.AddWithValue("@return_date", ReturnDate);
-                                //MessageBox.Show("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-                                message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-                                OrdersGridRefresh(null, null);
-                            }
-                            log(sql);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        //Error.Text=ex.Message; 
-                        exception(ex);
-                    }
-                }
-                else if (edit_mode == true && OrderFormID.Text == "") message("Order id not set. Use edit context menu option in orders catalog"); //MessageBox.Show("Order id not set. Use edit context menu option in orders catalog");
             }
-            else message("Select Car to rent in catalog and select client"); //MessageBox.Show("Select Car to rent in catalog and select client");
+            catch (Exception ex)
+            {
+                exception(ex);
+            }
         }
-        private void SubmitClient(object sender, MouseButtonEventArgs e)
+        private void UpdateOrder(object sender, MouseButtonEventArgs e) {
+            //Order needs: car_id, client_id, rent_date, due_date.
+
+            //dates validation.
+            DateTime RentDate;
+            if (DateTime.TryParse(OrderFormRentDate.Text, out RentDate)) ;
+            else
+            {
+                message("Error: Malformed rent date!");
+                return;
+            }
+            DateTime DueDate;
+            if (DateTime.TryParse(OrderFormDueDate.Text, out DueDate)) ;
+            else
+            {
+                message("Error: Malformed due date!");
+                return;
+            }
+            if (DueDate < RentDate)
+            {
+                message("Error: Due date older than rent date!");
+            }
+            string client_id = OrderFormClientLNFNID.Text.Split(" ").Last();
+            string car_id = OrderFormCarID.Text.Split(" ").Last();
+            //update order
+            try
+            {
+                using (var connection = new SqlConnection(connectionstring))
+                {
+                    connection.Open();
+                    var sql = @"update Orders 
+                                set client_id = @ClientId,
+                                Car_id = @CarId, 
+                                rent_date = @RentDate, 
+                                due_date = @DueDate 
+                                where id == @OrderId";
+                    using (var cmd = new SqlCommand(sql, connection))
+                    {
+                        cmd.Parameters.AddWithValue("@ClientId", client_id);
+                        cmd.Parameters.AddWithValue("@CarId", car_id);
+                        cmd.Parameters.AddWithValue("@RentDate", RentDate);
+                        cmd.Parameters.AddWithValue("@DueDate", DueDate);
+                        log("Rows affected: " + cmd.ExecuteNonQuery().ToString());
+                        OrdersGridRefresh(null, null);
+                        OrderClearForm();
+                        message("Rental Updated");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                exception(ex);
+            }
+        }
+        private void AddClient(object sender, MouseButtonEventArgs e)
         {
-            //remove bad values
             //phone
             Regex rg = new Regex(@"^[\+]*?[0-9\-]+$");
             MatchCollection matched = rg.Matches(ClientFormPhone.Text);
-            if (matched.Count == 0)
-                ClientFormPhone.Text = "";
+            if (matched.Count == 0) 
+            { 
+                message("Error: Malformed phone number");
+                return;
+            }
             else
                 ClientFormPhone.Text.Trim();
-
+            
             //last name
             rg = new Regex(@"^[a-zA-Z-\s]+$");
             matched = rg.Matches(ClientFormLastName.Text);
             if (matched.Count == 0)
-                ClientFormLastName.Text = "";
+            {
+                message("Error: Malformed last name");
+                return;
+            }
             else
                 ClientFormLastName.Text.Trim();
 
@@ -772,7 +665,10 @@ namespace WPF
             rg = new Regex(@"^[a-zA-Z-\s]+$");
             matched = rg.Matches(ClientFormFirstName.Text);
             if (matched.Count == 0)
-                ClientFormFirstName.Text = "";
+            {
+                message("Error: Malformed first name");
+                return;
+            }
             else
                 ClientFormFirstName.Text.Trim();
 
@@ -780,13 +676,13 @@ namespace WPF
             rg = new Regex(@"[^@ \t\r\n]+@[^@ \t\r\n]+\.[^@ \t\r\n]+");
             matched = rg.Matches(ClientFormEmail.Text);
             if (matched.Count == 0)
-                ClientFormEmail.Text = "";
+            {
+                message("Error: Malformed e-mail");
+                return;
+            }
             else
                 ClientFormEmail.Text.Trim();
 
-            //add mode when names set
-            if (edit_mode == false && ClientFormFirstName.Text != "" && ClientFormLastName.Text != "")
-            {
                 using (var connection = new SqlConnection(connectionstring))
                 {
                     connection.Open();
@@ -798,42 +694,38 @@ namespace WPF
                         cmd.Parameters.AddWithValue("@email", ClientFormEmail.Text);
                         cmd.Parameters.AddWithValue("@first_name", ClientFormFirstName.Text);
                         cmd.Parameters.AddWithValue("@last_name", ClientFormLastName.Text);
-                        //MessageBox.Show("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-                        message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
+                        log("Rows affected: " + cmd.ExecuteNonQuery().ToString());
                         //refresh grid
                         ClientsGridRefresh(null, null);
                         ClientsComboboxRefresh();
                         ClientClearForm();
+                        message("Client added");
                     }
                 }
-            }
-            else if (edit_mode == false && ClientFormFirstName.Text == "" && ClientFormLastName.Text == "") message("First name and last name must be filled correctly"); //MessageBox.Show("First name and last name must be filled correctly");
-            //edit mode
-            else if (edit_mode == true && ClientFormID.Text != "")
-            {
-                using (var connection = new SqlConnection(connectionstring))
-                {
-                    connection.Open();
-                    var sql = @"update clients set phone=@phone, email=@email, first_name=@first_name, last_name=@last_name " +
-                        "where id=@id";
-                    using (var cmd = new SqlCommand(sql, connection))
-                    {
-                        cmd.Parameters.AddWithValue("@id", ClientFormID.Text);
-                        cmd.Parameters.AddWithValue("@phone", ClientFormPhone.Text);
-                        cmd.Parameters.AddWithValue("@email", ClientFormEmail.Text);
-                        cmd.Parameters.AddWithValue("@first_name", ClientFormFirstName.Text);
-                        cmd.Parameters.AddWithValue("@last_name", ClientFormLastName.Text);
-                        //MessageBox.Show("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-                        message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
-                        //refresh grid
-                        ClientsGridRefresh(null, null);
-                        ClientsComboboxRefresh();
-                    }
-                }
-            }
-            else message("To set client use edit context menu option in clients catalog"); //MessageBox.Show("To set client use edit context menu option in clients catalog");
+            
         }
-        private void SubmitCar(object sender, MouseButtonEventArgs e)
+        private void UpdateClient(object sender, MouseButtonEventArgs e) {
+            using (var connection = new SqlConnection(connectionstring))
+            {
+                connection.Open();
+                var sql = @"update clients set phone=@phone, email=@email, first_name=@first_name, last_name=@last_name " +
+                    "where id==@id";
+                using (var cmd = new SqlCommand(sql, connection))
+                {
+                    cmd.Parameters.AddWithValue("@id", ClientFormID.Text);
+                    cmd.Parameters.AddWithValue("@phone", ClientFormPhone.Text);
+                    cmd.Parameters.AddWithValue("@email", ClientFormEmail.Text);
+                    cmd.Parameters.AddWithValue("@first_name", ClientFormFirstName.Text);
+                    cmd.Parameters.AddWithValue("@last_name", ClientFormLastName.Text);
+                    message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
+                    //refresh grid
+                    ClientsGridRefresh(null, null);
+                    ClientsComboboxRefresh();
+                    message("Client updated");
+                }
+            }
+        }
+        private void AddCar(object sender, MouseButtonEventArgs e)
         {
             /*
             //get country id from combobox
@@ -945,26 +837,20 @@ namespace WPF
             else message("Car id not set. Use edit context menu option from Cars catalog"); //MessageBox.Show("Car id not set. Use edit context menu option from Cars catalog");
             */
         }
+        private void UpdateCar(object sender, MouseButtonEventArgs e) { }
         //Clearing Forms
         public void CarClearForm()
-        {/*
+        {
             CarFormID.Text = null;
-            CarFormTitle.Text = null;
+            CarFormBrand.Text = null;
             CarFormYear.Text = null;
-            CarFormDuration.Text = null;
-            CarFormAge.Text = null;
-            CarFormPrice.Text = null;
-            CarFormCopiesLeft.Text = null;
-            CarFormCopiesTotal.Text = null;
-            CarFormPlot.Text = null;
-
-            //comboboxes
-            CarFormGenreNameID.Text = "- 1";
-            CarFormFormatNameID.Text = "- 1";
-            CarFormDirectorLNFNID.Text = "- 1";
-            CarFormActorLNFNID.Text = "- 1";
-            CarFormCountryNameID.Text = "- 1";
-            CarFormLangNameID.Text = "- 1";*/
+            CarFormModel.Text = null;
+            CarFormRegistration.Text = null;
+            CarFormRentPrice.Text = null;
+            CarFormEngine.Text = null;
+            CarFormPower.Text = null;
+            CarFormBodyTypeNameID.Text = null;
+            CarFormFuelTypeNameID.Text = null;
         }
         public void ClientClearForm()
         {
@@ -984,15 +870,66 @@ namespace WPF
             OrderFormDueDate.Text = null;
             OrderFormReturnDate.Text = null;
         }
-        //ClientsTab right click menu
-        //Fills existing client data into form in admin panel (edit client option)
+        //CarsTab context menu 
+        private void CarsItem_rent(object sender, RoutedEventArgs e) 
+        {
+            Tabs.SelectedIndex = 5-1;
+            FormTabs.SelectedIndex = 3-1;
+            OrderClearForm();
+            Car car = CarGallery.SelectedItem as Car;
+            OrderFormCarID.Text = car.id.ToString();
+
+            message("Car id filled. Continue in order form panel.");
+        }
+        private void CarsItem_edit(object sender, RoutedEventArgs e)
+        {
+            Tabs.SelectedIndex = 5-1;
+            FormTabs.SelectedIndex = 1-1;
+            CarClearForm();
+            Car car = CarGallery.SelectedItem as Car;
+
+            CarFormID.Text = car.id.ToString();
+            CarFormBrand.Text = car.brand;
+            CarFormYear.Text = car.year.ToString();
+            CarFormModel.Text = car.model;
+            CarFormRegistration.Text = car.registration;
+            CarFormRentPrice.Text = car.rent_price.ToString();
+            CarFormEngine.Text = car.engine.ToString();
+            CarFormPower.Text = car.power.ToString();
+            CarFormBodyTypeNameID.Text = car.body_type;
+            CarFormFuelTypeNameID.Text = car.fuel_type;
+
+            message("Car form filled. Continue in car form panel.");
+        }
+        private void CarsItem_delete(object sender, RoutedEventArgs e)//TODO 
+        {
+            using (var connection = new SqlConnection(connectionstring))
+            {
+                Car car = CarGallery.SelectedItem as Car;
+                int car_id = car.id;
+                connection.Open();
+                var query = @"delete from cars
+						WHERE id = @id";
+                var cmd = new SqlCommand(query, connection);
+                cmd.Parameters.AddWithValue("@id", getclient_id());
+                try
+                {
+                    cmd.ExecuteNonQuery();
+                }
+                catch (Exception /*ex*/)
+                {
+                    message("Couldn't remove row referenced from other row.");
+                }
+            }
+            ClientsGridRefresh(null, null);
+        }
+        //ClientsTab context menu
         private void ClientItem_edit(object sender, RoutedEventArgs e)
         {
-            Tabs.SelectedIndex = 5;
+            Tabs.SelectedIndex = 5-1;
+            FormTabs.SelectedIndex = 2-1;
             ClientClearForm();
-            //edit mode
-            SelectEditMode(null, null);
-
+            
             //fill form
             ClientFormID.Text = getclient_id().ToString();
             DataRowView rowview = ClientsCatalog.SelectedItem as DataRowView;
@@ -1001,8 +938,6 @@ namespace WPF
             ClientFormEmail.Text = rowview.Row["Email"].ToString();
             ClientFormPhone.Text = rowview.Row["Phone"].ToString();
 
-            //MessageBox.Show("Client data set. Submit in admin panel.");
-            //MessageBar.Text = "Client data set. Submit in admin panel.";
             message("Client data set. Submit in admin panel.");
         }
         private void ClientItem_delete(object sender, RoutedEventArgs e)
@@ -1020,19 +955,16 @@ namespace WPF
                 }
                 catch (Exception /*ex*/)
                 {
-                    //MessageBox.Show("Couldn't remove row referenced from other row.");
-                    //MessageBar.Text = "Couldn't remove row referenced from other row.";
                     message("Couldn't remove row referenced from other row.");
                 }
             }
             ClientsGridRefresh(null, null);
         }
-
-        //OrdersTab
-        //Orders right click menu
+        //OrdersTab context menu
         private void OrderItem_return(object sender, RoutedEventArgs e)
         {
-            Tabs.SelectedIndex = 5;
+            Tabs.SelectedIndex = 5-1;
+            FormTabs.SelectedIndex = 3 - 1;
             //get selected row
             DataRowView rowview = OrdersCatalog.SelectedItem as DataRowView;
             //check null on return date
@@ -1044,41 +976,6 @@ namespace WPF
                 //get order id
                 int order_id = getorder_id();
 
-                //get Car id
-                string Car_id;
-                using (var connection = new SqlConnection(connectionstring))
-                {
-                    connection.Open();
-                    var sql = @"select Car_id from orders where id=@id";
-                    var cmd = new SqlCommand(sql, connection);
-                    cmd.Parameters.AddWithValue("@id", order_id);
-                    Car_id = cmd.ExecuteScalar().ToString();
-                }
-                //string Car_id = getquery("select Car_id from orders where id=" + order_id);
-
-                //get current copies left
-                int copies_left;
-                using (var connection = new SqlConnection(connectionstring))
-                {
-                    connection.Open();
-                    var sql = @"select left_count from Cars where id=@id";
-                    var cmd = new SqlCommand(sql, connection);
-                    cmd.Parameters.AddWithValue("@id", Car_id);
-                    copies_left = int.Parse(cmd.ExecuteScalar().ToString());
-                }
-                //int copies_left = int.Parse(getquery("select left_count from Cars where id=" + Car_id)) + 1;
-
-                //add and update Car copies left
-                using (var connection = new SqlConnection(connectionstring))
-                {
-                    connection.Open();
-                    var sql = @"update Cars set left_count=@left_count WHERE id = @id";
-                    var cmd = new SqlCommand(sql, connection);
-                    cmd.Parameters.AddWithValue("@id", Car_id);
-                    cmd.Parameters.AddWithValue("@left_count", copies_left + 1);
-                    cmd.ExecuteNonQuery();
-                }
-                //setquery("update Cars set left_count=" + copies_left + " where id=" + Car_id);
                 //set Car order return date
                 using (var connection = new SqlConnection(connectionstring))
                 {
@@ -1086,26 +983,20 @@ namespace WPF
                     var sql = @"update orders set return_date=GETDATE() WHERE id = @id";
                     var cmd = new SqlCommand(sql, connection);
                     cmd.Parameters.AddWithValue("@id", order_id);
-                    //cmd.Parameters.AddWithValue("@return_date", "GETDATE()");
                     cmd.ExecuteNonQuery();
                 }
-                //setquery("update orders set return_date=GETDATE() where id=" + getorder_id());
-                //CarsGridRefresh(null, null);
                 OrdersGridRefresh(null, null);
             }
             else
             {
-                //MessageBox.Show("Car already returned");
-                //MessageBar.Text = "Car already returned";
                 message("Car already returned");
             }
         }
         private void OrderItem_edit(object sender, RoutedEventArgs e)
         {
+            Tabs.SelectedIndex = 5;
+            FormTabs.SelectedIndex = 3;
             OrderClearForm();
-            //edit mode
-            SelectEditMode(null, null);
-
             //fill form
             DataRowView rowview = OrdersCatalog.SelectedItem as DataRowView;
             //get order id
@@ -1131,9 +1022,8 @@ namespace WPF
             string return_date = rowview.Row["Return date"].ToString();
             OrderFormReturnDate.Text = return_date;
 
-            //MessageBar.Text = "Order data set. Edit order in admin panel.";
-            message("Order data set. Edit order in admin panel.");
-        }//Fills existing order data into form in admin panel (edit order option)
+            message("Order form filled. Continue in order form panel.");
+        }
         private void OrderItem_delete(object sender, RoutedEventArgs e)
         {
             using (var connection = new SqlConnection(connectionstring))
@@ -1146,44 +1036,6 @@ namespace WPF
                 message("Rows affected: " + cmd.ExecuteNonQuery().ToString());
             }
             OrdersGridRefresh(null, null);
-        }
-        //Form Submit Mode Selector
-        bool edit_mode = false;//Selected action mode on submit form. Add on False, overwrite on True
-        private void SelectAddMode(object sender, MouseButtonEventArgs e)
-        {
-            edit_mode = false;
-            ModeSelected.Text = "You are now in ADD mode";
-            ModeSelected.Foreground = Brushes.LightGreen;
-            ModeSelected.Background = Brushes.Black;
-            //set radial background
-            RadialGradientBrush radialGradient = new RadialGradientBrush();
-            radialGradient.GradientStops.Add(new GradientStop(Colors.Black, 0.8));
-            radialGradient.GradientStops.Add(new GradientStop(Colors.Transparent, 1.0));
-            radialGradient.Freeze();
-
-            ModeSelected.Background = radialGradient;
-            SubmitPanel.Background = radialGradient;
-
-            //disable order return date
-            OrderFormReturnDate.IsEnabled = false;
-        }
-        private void SelectEditMode(object sender, MouseButtonEventArgs e)
-        {
-            edit_mode = true;
-            ModeSelected.Text = "You are now in EDIT mode";
-            ModeSelected.Foreground = Brushes.Yellow;
-            ModeSelected.Background = Brushes.Black;
-            //set radial background
-            RadialGradientBrush radialGradient = new RadialGradientBrush();
-            radialGradient.GradientStops.Add(new GradientStop(Colors.Black, 0.8));
-            radialGradient.GradientStops.Add(new GradientStop(Colors.Transparent, 1.0));
-            radialGradient.Freeze();
-
-            ModeSelected.Background = radialGradient;
-            SubmitPanel.Background = radialGradient;
-
-            //enable order return date
-            OrderFormReturnDate.IsEnabled = true;
         }
         private void ListTables(object sender, MouseButtonEventArgs e)
         {
